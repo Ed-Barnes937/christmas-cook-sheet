@@ -1,0 +1,1368 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>Christmas Cook Sheet</title>
+<meta name="description" content="Christmas dinner recipes on one timeline, timed back from serving.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a kitchen run sheet. Tabular recipe grid on a piecewise time axis, a sweeping "now" line, Now/Next panel above for glancing from the hob. */
+:root {
+  --bg: #EEF2EE; --surface: #FFFFFF; --surface-2: #E3E9E4; --line: #CCD6CF; --fg: #14231C; --muted: #56675E;
+  --accent: #C21F3A; --accent-fg: #FFFFFF; --warn: #B4480F; --on-strong: #FFFFFF;
+  --r0: #2E6A4E; --r1: #A8562A; --r2: #7B4A8E; --r3: #2F5D8A; --r4: #93700F; --r5: #217A80; --r6: #5F6E2A;
+  --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0D1612; --surface: #14201A; --surface-2: #1B2A22; --line: #2A3A31; --fg: #E3EBE5; --muted: #93A49A;
+  --accent: #F2566F; --accent-fg: #1A0509; --warn: #F08A4B; --on-strong: #0D1612;
+  --r0: #62B38D; --r1: #E38D5A; --r2: #BC8FD2; --r3: #74A7DA; --r4: #D8B24E; --r5: #5CC1C7; --r6: #A9BA5E; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0D1612; --surface: #14201A; --surface-2: #1B2A22; --line: #2A3A31; --fg: #E3EBE5; --muted: #93A49A;
+  --accent: #F2566F; --accent-fg: #1A0509; --warn: #F08A4B; --on-strong: #0D1612;
+  --r0: #62B38D; --r1: #E38D5A; --r2: #BC8FD2; --r3: #74A7DA; --r4: #D8B24E; --r5: #5CC1C7; --r6: #A9BA5E; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.45; }
+.wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 12px 40px; display: grid; gap: 14px; }
+h1, h2, h3, h4 { font-family: var(--display); text-wrap: balance; margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.muted { color: var(--muted); }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+claude-header { display: flex; align-items: center; gap: 10px 18px; flex-wrap: wrap; }
+.brand { display: flex; flex-direction: column; min-width: 0; }
+.brand h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.05; }
+.brand .sub { color: var(--muted); font-size: 13px; }
+.tabs { display: flex; gap: 2px; background: var(--surface-2); padding: 3px; border-radius: 10px; flex-wrap: wrap; margin-left: auto; }
+.tabs button { border: 0; background: none; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-weight: 700; color: var(--muted); }
+.tabs button[aria-selected="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgb(0 0 0 / .08); }
+
+.btn { border: 1px solid var(--line); background: var(--surface); padding: 7px 12px; border-radius: 8px; cursor: pointer; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.btn.ghost { background: none; }
+.btn.big { padding: 10px 16px; flex-direction: column; align-items: flex-start; gap: 0; white-space: normal; text-align: left; }
+.btn.big small { font-weight: 400; opacity: .85; font-size: 12px; }
+.btn:disabled { opacity: .5; cursor: default; }
+.link { border: 0; background: none; padding: 0; color: var(--accent); cursor: pointer; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Settings strip */
+.settings { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 13px; color: var(--muted); }
+.settings label { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
+.brand:has(+ .settings) .sub { display: none; }
+.wrap:has(> #tab-plan[hidden]) .settings { display: none; }
+.wrap:has(> #tab-plan[hidden]) .brand .sub { display: block; }
+.settings input, .settings select { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; color: var(--fg); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+.seg button { border: 0; background: var(--surface); padding: 4px 9px; cursor: pointer; font-size: 12px; font-weight: 700; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+
+/* Now panel */
+/* Plan tab fills the viewport so the sheet gets every spare pixel; the page scrolls only when the sheet would drop below a usable height */
+.wrap:has(> #tab-plan:not([hidden])) { display: flex; flex-direction: column; gap: 10px; height: 100vh; height: 100dvh; padding-bottom: 10px; }
+#tab-plan { display: flex; flex-direction: column; gap: 10px; flex: 1 1 auto; min-height: 0; }
+.now { flex: none; display: grid; grid-template-columns: minmax(200px, 260px) minmax(0, 1fr); gap: 12px 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+.now:has(.btn.big) { grid-template-columns: fit-content(600px) minmax(0, 1fr); }
+.clockblock { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.eyebrow { text-transform: uppercase; letter-spacing: .08em; font-size: 11px; font-weight: 700; color: var(--muted); }
+.clock { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 44px; font-weight: 600; line-height: 1; letter-spacing: -0.02em; }
+.clock small { font-size: 20px; color: var(--muted); }
+.clocksub { font-size: 13px; color: var(--muted); }
+.controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+.controls .btn:not(.big) { padding: 6px 10px; }
+.controls .jump { flex-basis: 100%; font-size: 13px; color: var(--muted); }
+.chk { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; font-weight: 700; cursor: pointer; }
+.nownext { display: grid; gap: 10px; min-width: 0; align-content: start; }
+.nowcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 10px; }
+.ncard { border: 2px solid color-mix(in oklab, var(--rc) 70%, var(--surface)); background: color-mix(in oklab, var(--rc) 10%, var(--surface)); border-radius: 10px; padding: 10px 12px; display: grid; grid-template-rows: auto auto auto 1fr auto; gap: 4px; min-width: 0; }
+.ncard .top { display: flex; gap: 8px; align-items: baseline; }
+.ncard .rn { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ncard h3 { font-size: 20px; line-height: 1.1; }
+.ncard .cd { margin-left: auto; font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 18px; }
+.ncard p { margin: 0; font-size: 14px; }
+.ncard .bar { height: 5px; background: color-mix(in oklab, var(--rc) 20%, var(--surface)); border-radius: 3px; overflow: hidden; }
+.ncard .bar i { display: block; height: 100%; background: var(--rc); }
+.ncard .tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.nextlist { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.nextlist li { display: grid; grid-template-columns: 64px 12px minmax(0, 1fr); gap: 8px; align-items: baseline; }
+.nextlist .in { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--rc); display: inline-block; flex: none; }
+.sessions { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.sessions li { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; font-size: 14px; }
+details.how { font-size: 13px; color: var(--muted); max-width: 90ch; }
+details.how summary { cursor: pointer; font-weight: 700; width: max-content; }
+@media (min-width: 1100px) {
+  .nownext:has(> .nextlist) { grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); grid-template-rows: auto 1fr; column-gap: 22px; }
+  .nownext:has(> .nextlist) > * { grid-column: 1; }
+  .nownext > .eyebrow:has(+ .nextlist) { grid-column: 2; grid-row: 1; }
+  .nownext > .nextlist { grid-column: 2; grid-row: 2; align-content: start; }
+}
+
+/* Sheet */
+.sheetwrap { display: flex; flex-direction: column; gap: 6px; flex: 1 1 auto; min-height: min(380px, 60dvh); }
+.sheetbar { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; flex: none; }
+.daytabs { display: flex; gap: 2px; background: var(--surface-2); padding: 3px; border-radius: 10px; flex-wrap: wrap; }
+.daytabs button { border: 0; background: none; padding: 5px 12px; border-radius: 8px; cursor: pointer; font-weight: 700; color: var(--muted); display: inline-flex; gap: 8px; align-items: baseline; }
+.daytabs button small { font-family: var(--mono); font-weight: 400; font-size: 12px; }
+.daytabs button[aria-selected="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgb(0 0 0 / .08); }
+.daytabs .live { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); align-self: center; }
+.sessions .link { font-family: var(--display); font-size: 16px; min-width: 120px; text-align: left; }
+#sheetScroll { flex: 0 1 auto; min-height: 0; overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overscroll-behavior: contain; }
+.warnings { flex: none; }
+.sheet { position: relative; display: flex; }
+.left { position: sticky; left: 0; z-index: 6; flex: none; background: var(--surface); border-right: 1px solid var(--line); }
+.corner { position: sticky; top: 0; z-index: 2; background: var(--surface); border-bottom: 1px solid var(--line); display: flex; align-items: flex-end; padding: 0 12px 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: var(--muted); }
+.lrow { position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 8px; padding: 0 10px 0 12px; font-size: 13px; white-space: nowrap; overflow: hidden; }
+.lrow.alt, .band.alt { background: color-mix(in oklab, var(--surface-2) 45%, var(--surface)); }
+.lrow .q { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 12px; color: var(--muted); min-width: 56px; text-align: right; flex: none; }
+.lrow .it { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.lrow .note { color: var(--muted); }
+.lrow.ghead { font-family: var(--display); font-weight: 700; font-size: 15px; border-top: 1px solid var(--line); background: color-mix(in oklab, var(--rc) 9%, var(--surface)); }
+.lrow.ghead .gt { overflow: hidden; text-overflow: ellipsis; }
+.lrow.ghead .gs { font-family: var(--body); font-weight: 400; font-size: 12px; color: var(--muted); }
+.lrow .sw { width: 12px; height: 12px; border-radius: 3px; background: var(--rc); flex: none; }
+.lrow.lane { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: var(--muted); background: var(--surface-2); }
+.right { position: relative; flex: none; }
+.axis { position: sticky; top: 0; z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); cursor: col-resize; }
+.tick { position: absolute; bottom: 5px; transform: translateX(-50%); font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
+.tick::after { content: ""; position: absolute; left: 50%; bottom: -5px; height: 4px; border-left: 1px solid var(--line); }
+.gaplabel { position: absolute; bottom: 5px; padding: 0 22px; text-align: center; font-family: var(--mono); font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nowbubble { position: absolute; bottom: 2px; transform: translateX(-50%); background: var(--accent); color: var(--accent-fg); font-family: var(--mono); font-size: 12px; font-weight: 600; padding: 1px 6px; border-radius: 4px; z-index: 2; pointer-events: none; }
+.band { position: absolute; left: 0; right: 0; z-index: 0; }
+.band.ghead { border-top: 1px solid var(--line); background: color-mix(in oklab, var(--rc) 5%, var(--surface)); }
+.band.lane { background: var(--surface-2); }
+.band.lane.over { background: color-mix(in oklab, var(--accent) 10%, var(--surface-2)); }
+.gap { position: absolute; z-index: 0; background: color-mix(in oklab, var(--surface-2) 70%, transparent); border-inline: 1px dashed var(--line); }
+.cell { position: absolute; z-index: 1; border: 0; border-radius: 6px; padding: 2px 7px; display: flex; flex-wrap: wrap; align-content: center; column-gap: 7px; overflow: hidden; text-align: left; cursor: pointer; line-height: 1.2; color: var(--fg); background: color-mix(in oklab, var(--rc) var(--mix), var(--surface)); }
+.cell.d1 { --mix: 16%; } .cell.d2 { --mix: 32%; } .cell.d3 { --mix: 58%; color: var(--on-strong); } .cell.d4 { --mix: 86%; color: var(--on-strong); }
+.cell.passive { background-image: repeating-linear-gradient(135deg, transparent 0 10px, color-mix(in oklab, var(--surface) 20%, transparent) 10px 12px); }
+.cell .lbl { font-weight: 700; font-size: 13px; max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.cell.one { flex-wrap: nowrap; align-items: center; }
+.cell.one .lbl { display: block; white-space: nowrap; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
+.cell.one .meta { flex: 0 100 auto; min-width: 0; overflow: hidden; text-overflow: clip; }
+.cell.one .ov, .cell.two .ov { display: none; }
+.cell.two .lbl { -webkit-line-clamp: 1; }
+.cell .meta { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 11px; opacity: .85; white-space: nowrap; }
+.cell.is-done { opacity: .38; }
+.cell.is-now { box-shadow: 0 0 0 2px var(--accent), 0 0 14px color-mix(in oklab, var(--accent) 45%, transparent); z-index: 2; }
+.cell.is-sel { outline: 2px dashed var(--fg); outline-offset: 1px; }
+@media (prefers-reduced-motion: no-preference) {
+  .cell.is-now { animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 2px var(--accent), 0 0 2px transparent; } }
+}
+.oven-bar { position: absolute; z-index: 1; border-radius: 5px; font-size: 12px; display: flex; align-items: center; gap: 6px; padding: 0 6px; white-space: nowrap; overflow: hidden; background: color-mix(in oklab, var(--rc) 20%, var(--surface)); border: 1px solid color-mix(in oklab, var(--rc) 45%, var(--surface)); border-left: 4px solid var(--rc); }
+.oven-bar[data-key] { cursor: pointer; }
+.oven-bar.is-sel { outline: 2px dashed var(--fg); outline-offset: 1px; }
+.oven-bar b { font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+.oven-bar span { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.oven-bar.clash { background: color-mix(in oklab, var(--accent) 25%, var(--surface)); border: 2px solid var(--accent); }
+.serve { position: absolute; z-index: 1; border-radius: 8px; background: var(--fg); color: var(--bg); display: flex; flex-direction: column; align-items: center; padding-top: 10px; gap: 2px; font-family: var(--display); }
+.serve span { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+.serve b { font-family: var(--mono); font-size: 16px; }
+.past { position: absolute; left: 0; z-index: 2; pointer-events: none; background: color-mix(in oklab, var(--fg) 5%, transparent); }
+.nowline { position: absolute; z-index: 3; width: 0; border-left: 2px solid var(--accent); pointer-events: none; margin-left: -1px; }
+.empty { padding: 40px 24px; display: grid; gap: 10px; justify-items: start; max-width: 560px; }
+.empty h3 { font-size: 22px; }
+.empty p { margin: 0; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--muted); align-items: center; margin-left: auto; }
+.legend i { display: inline-block; width: 22px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; }
+.warnings { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.warnings li { color: var(--accent); font-weight: 700; }
+
+/* Detail: replaces the now/next side of the top box while a step is selected */
+.detail { display: grid; gap: 8px; min-width: 0; align-content: start; }
+.detail .dhead { display: flex; align-items: center; gap: 8px; }
+.detail .rn { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin-right: auto; min-width: 0; }
+.detail .dstat { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 600; }
+.detail .dstat.live { color: var(--accent); }
+.detail h3 { font-size: 22px; }
+.detail p { margin: 0; max-width: 70ch; }
+.facts { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--muted); }
+.edits { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 13px; }
+.edits label { display: inline-flex; gap: 6px; align-items: center; }
+.edits input, .edits select { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
+.edits input[type="number"] { width: 70px; }
+
+/* Shopping */
+.panel { max-width: 1040px; display: grid; gap: 14px; }
+.panel > header { display: flex; gap: 10px 16px; align-items: center; flex-wrap: wrap; }
+.panel > header h2 { font-size: 22px; margin-right: auto; }
+.shop { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.shop li { display: grid; grid-template-columns: 26px 90px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 14px; border-top: 1px solid var(--line); }
+.shop li:first-child { border-top: 0; }
+.shop li.got { opacity: .45; } .shop li.got .si { text-decoration: line-through; }
+.shop .sq { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; font-size: 13px; }
+.shop .from { display: flex; gap: 4px; }
+.shop input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+/* Recipes editor */
+.rcard { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 12px; }
+.rcard > header { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.rcard .sw { width: 22px; height: 22px; border-radius: 6px; background: var(--rc); border: 0; cursor: pointer; flex: none; }
+.rcard input.r-title { font-family: var(--display); font-weight: 700; font-size: 19px; flex: 1 1 220px; min-width: 0; }
+.rcard input, .rcard select, .rcard textarea { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
+.rcard input.r-serv { width: 120px; }
+.rbody { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 16px; }
+.rbody h4 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 6px; }
+.rbody ul { margin: 0; padding-left: 18px; font-size: 14px; }
+.stepsTable { overflow-x: auto; }
+.stepsTable table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.stepsTable th { text-align: left; font-weight: 700; color: var(--muted); padding: 3px 4px; font-size: 12px; }
+.stepsTable td { padding: 3px 4px; vertical-align: top; }
+.stepsTable td.ins { color: var(--muted); font-size: 12px; max-width: 320px; }
+.stepsTable input.s-label { width: 190px; } .stepsTable input.s-mins { width: 62px; } .stepsTable input.s-oven { width: 92px; }
+.jsonbox { display: grid; gap: 8px; }
+.jsonbox textarea { width: 100%; min-height: 260px; font-family: var(--mono); font-size: 12px; }
+.err { color: var(--accent); font-weight: 700; font-size: 13px; }
+
+/* Import */
+.import textarea#impText { width: 100%; min-height: 220px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.status { font-size: 14px; color: var(--muted); }
+.preview { display: grid; gap: 10px; }
+.pcard { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 6px; }
+.pcard h3 { font-size: 18px; }
+.pcard ol { margin: 0; padding-left: 20px; font-size: 13px; }
+details.help { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+details.help summary { cursor: pointer; font-weight: 700; }
+details.help p, details.help ol { font-size: 14px; max-width: 72ch; }
+.code { font-family: var(--mono); font-size: 11px; background: var(--surface-2); border-radius: 8px; padding: 10px; overflow-x: auto; white-space: pre-wrap; word-break: break-all; max-height: 140px; }
+
+#toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-weight: 700; z-index: 20; max-width: calc(100% - 32px); box-shadow: 0 6px 20px rgb(0 0 0 / .25); }
+.status-line { font-size: 13px; color: var(--warn); }
+
+/* Ask Claude: a floating, short-lived chat about the cook */
+.askfab { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 15; display: inline-flex; align-items: center; gap: 8px; padding: 11px 16px; border: 0; border-radius: 999px; background: var(--fg); color: var(--bg); font-weight: 700; cursor: pointer; box-shadow: 0 6px 20px rgb(0 0 0 / .25); }
+.askfab svg { width: 18px; height: 18px; flex: none; }
+.askpanel { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(72px + env(safe-area-inset-bottom, 0px)); z-index: 15; width: min(400px, calc(100vw - 32px)); height: min(540px, calc(100dvh - 110px)); display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 40px rgb(0 0 0 / .28); overflow: hidden; }
+.askpanel > header { display: flex; align-items: center; gap: 6px; padding: 8px 10px 8px 16px; border-bottom: 1px solid var(--line); }
+.askpanel > header h2 { font-size: 17px; margin-right: auto; }
+.askpanel > header .btn { padding: 5px 10px; }
+.askthread { flex: 1 1 auto; overflow: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; overscroll-behavior: contain; }
+.askempty { display: grid; gap: 10px; font-size: 14px; color: var(--muted); }
+.askempty p { margin: 0; }
+.askchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.askchips button { border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 999px; padding: 5px 11px; font-size: 13px; cursor: pointer; text-align: left; }
+.askchips button:hover { border-color: var(--muted); }
+.amsg { max-width: 88%; padding: 8px 12px; border-radius: 12px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.4; }
+.amsg.me { align-self: flex-end; background: var(--fg); color: var(--bg); border-bottom-right-radius: 4px; }
+.amsg.ai { align-self: flex-start; background: var(--surface-2); border-bottom-left-radius: 4px; }
+.amsg.pending { color: var(--muted); }
+.amsg.err { align-self: flex-start; background: none; padding: 0 4px; color: var(--accent); font-weight: 700; font-size: 13px; }
+.asksay { display: block; margin-top: 6px; border: 0; background: none; padding: 0; color: var(--accent); font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.askform { display: flex; gap: 6px; align-items: flex-end; padding: 10px; border-top: 1px solid var(--line); }
+.askform textarea { flex: 1 1 auto; min-width: 0; resize: none; height: 42px; max-height: 120px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: 15px; line-height: 1.35; }
+.askform .btn { height: 42px; }
+.askmic svg { width: 18px; height: 18px; }
+.askmic[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+@media (max-width: 760px) {
+  .askpanel { left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); width: auto; height: min(560px, calc(100dvh - 90px)); }
+  .askform textarea { font-size: 16px; }
+}
+
+@media (pointer: coarse) {
+  .seg button { padding: 7px 13px; }
+  .controls .link { padding: 4px 0; }
+}
+@media (max-width: 760px) {
+  claude-header { gap: 8px; }
+  .brand h1 { font-size: 20px; }
+  .brand .sub { display: none; }
+  .tabs { order: 1; width: 100%; flex-wrap: nowrap; }
+  .tabs button { flex: 1; padding: 7px 4px; }
+  .settings { order: 2; width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .settings::-webkit-scrollbar { display: none; }
+  .now, .now:has(.btn.big) { grid-template-columns: 1fr; padding: 12px; gap: 10px; }
+  .now > .detail { order: -1; }
+  .daytabs { flex-wrap: nowrap; }
+  .daytabs button small { display: none; }
+  .nextlist li:nth-child(n+4) { display: none; }
+  .ncard h3 { font-size: 18px; }
+  .legend .hint { display: none; }
+  .sessions li { gap: 0 10px; font-size: 13px; }
+  .sessions .link { font-size: 15px; min-width: 0; }
+  .sheetwrap { min-height: min(640px, 80dvh); }
+  #sheetScroll { overscroll-behavior-y: auto; }
+  .rbody { grid-template-columns: 1fr; }
+  .clock { font-size: 36px; }
+  .shop li { grid-template-columns: 24px 70px minmax(0, 1fr); }
+  .shop .from { grid-column: 3; }
+  .lrow { gap: 6px; padding: 0 6px 0 8px; font-size: 12px; }
+  .lrow .q { min-width: 40px; font-size: 11px; }
+  .lrow.ghead { font-size: 14px; }
+  .lrow.ghead .gs { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <claude-header>
+    <div class="brand"><h1 id="mealTitle">Christmas dinner</h1><span class="sub" id="mealSub">Tabular recipes on one timeline</span></div>
+    <div class="settings">
+      <label>Serve <input type="datetime-local" id="setServe"></label>
+      <label title="Steps on earlier days finish by this time">Make-ahead by <input type="time" id="setPrep"></label>
+      <label>Cooks <select id="setCooks"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
+      <label>Shelves <select id="setShelves"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button data-tab="plan" aria-selected="true">Plan</button>
+      <button data-tab="shopping" aria-selected="false">Shopping</button>
+      <button data-tab="recipes" aria-selected="false">Recipes</button>
+      <button data-tab="import" aria-selected="false">Import</button>
+    </nav>
+  </claude-header>
+  <div class="status-line" id="statusLine" hidden></div>
+
+  <section id="tab-plan" class="tabpanel">
+
+    <section class="now">
+      <div class="clockblock">
+        <span class="eyebrow" id="clockDay">Serving at</span>
+        <span class="clock" id="clock">--:--</span>
+        <span class="clocksub" id="clockSub"></span>
+        <div class="controls" id="controls"></div>
+      </div>
+      <div class="nownext" id="nowNext"></div>
+      <div class="detail" id="detail" hidden></div>
+    </section>
+
+    <div class="sheetwrap">
+      <div class="sheetbar">
+        <nav class="daytabs" id="dayTabs" role="tablist" aria-label="Day"></nav>
+        <div class="legend">
+          <span><i style="background:color-mix(in oklab, var(--r0) 32%, var(--surface))"></i>Hands-on</span>
+          <span><i style="background:color-mix(in oklab, var(--r0) 32%, var(--surface));background-image:repeating-linear-gradient(135deg, transparent 0 4px, color-mix(in oklab, var(--surface) 45%, transparent) 4px 6px)"></i>Walk away</span>
+          <span class="hint">Darker is closer to the finished dish</span>
+          <span class="hint">Dashed bands are skipped time</span>
+          <span class="hint">Tap a step for details</span>
+        </div>
+        <span class="seg" id="zoom" title="Zoom the timeline"><button data-z="2">S</button><button data-z="3">M</button><button data-z="5">L</button></span>
+      </div>
+      <div id="sheetScroll"><div class="empty">Loading your recipes…</div></div>
+      <ul class="warnings" id="warnings"></ul>
+    </div>
+
+  </section>
+
+  <section id="tab-shopping" class="tabpanel panel" hidden>
+    <header><h2>Shopping list</h2><button class="btn" id="copyShop">Copy list</button><button class="btn ghost" id="clearShop">Untick all</button></header>
+    <p class="muted" style="margin:0">Every ingredient across all recipes, with matching items added together.</p>
+    <ul class="shop" id="shopList"></ul>
+  </section>
+
+  <section id="tab-recipes" class="tabpanel panel" hidden>
+    <header><h2>Recipes</h2><button class="btn" id="copyAll">Copy all as JSON</button><button class="btn ghost" id="removeExamples" hidden>Remove examples</button><button class="btn primary" data-goto="import">Import a recipe</button></header>
+    <p class="muted" style="margin:0">Change a step's minutes, whether you can walk away, or which day it happens. The plan reschedules straight away. Use Edit JSON to change which ingredients a step combines.</p>
+    <div id="recipesList" style="display:grid;gap:14px"></div>
+  </section>
+
+  <section id="tab-import" class="tabpanel panel import" hidden>
+    <header><h2>Import recipes</h2></header>
+    <p class="muted" style="margin:0">Paste one or more recipes: ingredients and method, copied from a website, a PDF or your notes. The parser splits each into ingredients and timed steps. Check the timings and which ingredients each step uses in Recipes afterwards.</p>
+    <textarea id="impText" placeholder="Paste a recipe here. Include the ingredients list and the method. You can paste several recipes at once."></textarea>
+    <div class="row">
+      <button class="btn primary" id="impClaude" hidden>Convert with Claude</button>
+      <button class="btn" id="impStop" hidden>Stop</button>
+      <button class="btn primary" id="impQuick" title="Also accepts JSON exported from this page.">Parse recipe</button>
+      <span class="status" id="impStatus"></span>
+    </div>
+    <div class="preview" id="impPreview"></div>
+    <details class="help">
+      <summary>Grab a recipe from a website in one click</summary>
+      <p>This page can't open other websites itself, so use a bookmarklet. On the recipe page you're viewing, it opens a box with the recipe (most recipe sites publish it in a clean, structured form) and a Copy button.</p>
+      <ol>
+        <li>Copy the code below.</li>
+        <li>Make a new bookmark in your browser and paste the code as its URL. Name it "Copy recipe".</li>
+        <li>On any recipe page, click the bookmark, press Copy recipe in the box that appears, then come back here and paste.</li>
+      </ol>
+      <div class="code" id="bmCode"></div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="copyBm">Copy bookmarklet code</button></div>
+    </details>
+  </section>
+</div>
+<div id="toast" hidden></div>
+<button class="askfab" id="askFab" type="button" aria-expanded="false" aria-controls="askPanel" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span id="askFabLbl">Ask Claude</span></button>
+<section class="askpanel" id="askPanel" role="dialog" aria-label="Ask Claude" hidden>
+  <header><h2>Ask Claude</h2><button class="btn ghost" id="askNew" type="button">New chat</button><button class="btn ghost" id="askClose" type="button" aria-label="Close">✕</button></header>
+  <div class="askthread" id="askThread" aria-live="polite"></div>
+  <form class="askform" id="askForm"><textarea id="askInput" rows="1" placeholder="Ask about the cook…" aria-label="Your question"></textarea><button class="btn askmic" id="askMic" type="button" aria-pressed="false" aria-label="Speak your question" title="Speak your question" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="btn primary" id="askSend" type="submit">Send</button></form>
+</section>
+
+<script type="application/json" id="seed">{"recipes":[{"color":0,"ingredients":[{"id":"i1","item":"butter","note":"","qty":0.25,"unit":"cup"},{"id":"i2","item":"flour","note":"","qty":0.25,"unit":"cup"},{"id":"i3","item":"turkey drippings or turkey stock","note":"","qty":4,"unit":"cups"},{"id":"i4","item":"kosher salt","note":"to taste","qty":null,"unit":""},{"id":"i5","item":"freshly ground black pepper","note":"to taste","qty":null,"unit":""}],"order":1797958947351,"servings":"Serves 12","source":"https://www.seriouseats.com/basic-turkey-gravy-thanksgiving-recipe","steps":[{"attention":"active","day":-1,"id":"s1","instruction":"Melt the butter over medium-high heat in a medium saucepan. Whisk in the flour and cook, stirring frequently, until golden blonde, about 2 minutes.","label":"Make roux","mins":3,"oven":null,"uses":["i1","i2"]},{"attention":"passive","day":-1,"id":"s2","instruction":"Gradually whisk the turkey drippings or stock into the roux in a steady stream. Bring to a boil, then reduce to a simmer and cook until reduced to 3 cups, 10 to 15 minutes. Cool, cover and keep in the fridge overnight.","label":"Simmer to reduce","mins":15,"oven":null,"uses":["s1","i3"]},{"attention":"passive","day":0,"id":"s4","instruction":"Reheat gently in a pan over a medium-low heat, whisking now and then, until steaming. Add a splash of stock or water if it has thickened too much.","label":"Reheat","mins":5,"oven":null,"uses":["s2"]},{"attention":"active","day":0,"id":"s3","instruction":"Season with salt and pepper to taste and serve.","label":"Season and serve","mins":2,"oven":null,"uses":["s4"]}],"title":"Basic Gravy","id":"basic-turkey-gravy-szva"},{"color":2,"ingredients":[{"id":"i1","item":"new-season carrots with green tops attached","note":"","qty":800,"unit":"g"},{"id":"i2","item":"caster sugar","note":"","qty":2,"unit":"tsp"},{"id":"i3","item":"butter","note":"","qty":1,"unit":"knob"}],"order":1797959317895,"servings":"Serves 6","source":"https://www.bbcgoodfood.com/recipes/buttered-carrots?googsrc=ai-uk","steps":[{"attention":"active","day":-1,"id":"s3","instruction":"Scrub the carrots and trim the tops, leaving a little green. Keep in a bag in the fridge overnight.","label":"Scrub & trim","mins":10,"oven":null,"uses":["i1"]},{"attention":"passive","day":0,"id":"s1","instruction":"Place the carrots in a wide, shallow pan, add just enough water to cover them, then add the sugar and butter. Simmer over a medium heat until the liquid has evaporated and the carrots are cooked through and glazed and shiny.","label":"Simmer and glaze","mins":20,"oven":null,"uses":["s3","i2","i3"]},{"attention":"active","day":0,"id":"s2","instruction":"Season the glazed carrots and serve.","label":"Season and serve","mins":1,"oven":null,"uses":["s1"]}],"title":"Buttered carrots","id":"buttered-carrots-7jfi"},{"color":6,"ingredients":[{"id":"i1","item":"cauliflower cheese","note":"made ahead","qty":1,"unit":"dish"}],"order":1797960000001,"servings":"","source":"","steps":[{"attention":"passive","day":0,"id":"s1","instruction":"Reheat for about 30 minutes at 200°C fan (40 at 180°C fan): covered with foil for the first 20, uncovered for the last 10 to brown the top.","label":"Reheat","mins":30,"oven":"200°C fan","uses":["i1"]},{"attention":"passive","day":0,"id":"s2","instruction":"Take it out to free the shelf for the Yorkshires, cover with foil and a tea towel. It stays hot for 20 minutes or more.","label":"Hold under foil","mins":20,"oven":null,"uses":["s1"]},{"attention":"active","day":0,"id":"s3","instruction":"Check it is piping hot in the middle (a knife pushed in should come out hot), then serve.","label":"Check & serve","mins":2,"oven":null,"uses":["s2"]}],"title":"Cauliflower cheese (reheat)","id":"cauliflower-cheese"},{"color":3,"ingredients":[{"id":"i1","item":"cornflour (cornstarch)","note":"","qty":200,"unit":"g"},{"id":"i2","item":"eggs","note":"","qty":6,"unit":""},{"id":"i3","item":"milk","note":"dairy-free if necessary","qty":300,"unit":"ml"},{"id":"i4","item":"cooking oil","note":"about 1 tsp per muffin tin hole","qty":50,"unit":"ml"}],"order":1797959372132,"servings":"Serves 14","source":"https://glutenfreecuppatea.co.uk/2017/10/01/gluten-free-yorkshire-pudding-recipe-dairy-free-low-fodmap/#recipe","steps":[{"attention":"passive","day":0,"id":"s1","instruction":"Add about a teaspoon of oil to each hole of the muffin tin and place the tin in the oven for 10-15 minutes until the oil is very hot and spitting.","label":"Heat oil","mins":15,"oven":"200°C fan","uses":["i4"]},{"attention":"active","day":-1,"id":"s2","instruction":"Beat or whisk the eggs into the cornflour in a large mixing bowl until thoroughly combined.","label":"Whisk eggs and cornflour","mins":5,"oven":null,"uses":["i1","i2"]},{"attention":"active","day":-1,"id":"s3","instruction":"Gradually add the milk a little at a time, whisking until the batter is smooth. Pour the batter into a jug for easier pouring. Cover and keep in the fridge overnight.","label":"Add milk","mins":5,"oven":null,"uses":["s2","i3"]},{"attention":"passive","day":0,"id":"s6","instruction":"Take the batter out of the fridge so it loses its chill before baking.","label":"Batter out of fridge","mins":60,"oven":null,"uses":["s3"]},{"attention":"active","day":0,"id":"s4","instruction":"Whisk the batter again. Working quickly, remove the hot tin from the oven and fill each hole with batter until just under 3/4 full (or under half full for smaller puddings). They should sizzle. Return the tin to the oven straight away.","label":"Fill hot tin","mins":3,"oven":null,"uses":["s1","s6"]},{"attention":"passive","day":0,"id":"s5","instruction":"Bake for 15-20 minutes until golden and risen. Do not open the oven door during baking. Remove from the oven and serve with a roast dinner and gravy.","label":"Bake","mins":20,"oven":"200°C fan","uses":["s4"]}],"title":"Yorkshire Pudding","id":"gluten-free-yorkshire-pudding-wkon"},{"color":4,"ingredients":[{"id":"i1","item":"pigs in blankets","note":"ready-made","qty":null,"unit":""}],"order":1797960000000,"servings":"","source":"","steps":[{"attention":"active","day":0,"id":"s1","instruction":"Spread the pigs in blankets out on a lined baking tray, leaving gaps so they crisp rather than steam.","label":"Tray up","mins":3,"oven":null,"uses":["i1"]},{"attention":"passive","day":0,"id":"s2","instruction":"Roast for about 20 minutes at 200°C fan (25 at 180°C fan), turning halfway, until the bacon is crisp and the sausages are cooked through.","label":"Roast","mins":20,"oven":"200°C fan","uses":["s1"]}],"title":"Pigs in blankets","id":"pigs-in-blankets"},{"color":5,"ingredients":[{"id":"i1","item":"topside of beef","note":"","qty":2,"unit":"kg"},{"id":"i2","item":"olive oil","note":"for rubbing","qty":1.5,"unit":"tbsp"},{"id":"i3","item":"sea salt and black pepper","note":"","qty":null,"unit":""},{"id":"i4","item":"olive oil","note":"for searing","qty":1,"unit":"tbsp"},{"id":"i5","item":"head of celery","note":"","qty":0.333,"unit":""},{"id":"i6","item":"carrots","note":"","qty":2,"unit":""},{"id":"i7","item":"onion","note":"","qty":1,"unit":""},{"id":"i8","item":"bulb of garlic","note":"","qty":1,"unit":""},{"id":"i9","item":"fresh bay leaves","note":"","qty":3,"unit":""},{"id":"i10","item":"sprigs of fresh rosemary","note":"","qty":3,"unit":""},{"id":"i11","item":"plain flour","note":"level","qty":1,"unit":"tbsp"},{"id":"i12","item":"blackberry or blackcurrant jam","note":"level","qty":1,"unit":"tbsp"},{"id":"i13","item":"red wine","note":"","qty":85,"unit":"ml"},{"id":"i14","item":"beef stock","note":"","qty":700,"unit":"ml"}],"order":0,"servings":"Serves 8","source":"https://www.jamieoliver.com/recipes/beef/roast-topside-of-beef/","steps":[{"attention":"active","day":-1,"id":"s12","instruction":"Pat the beef dry, season all over with salt and pepper, and leave it uncovered on a plate in the fridge overnight. This seasons it deeper and dries the surface for a better crust.","label":"Salt overnight","mins":5,"oven":null,"uses":["i1","i3"]},{"attention":"passive","day":0,"id":"s1","instruction":"Take the beef out of the fridge an hour before cooking so it comes up to room temperature.","label":"Come to room temp","mins":60,"oven":null,"uses":["s12"]},{"attention":"active","day":0,"id":"s2","instruction":"Rub the beef all over with the oil. It is already seasoned from last night.","label":"Oil","mins":3,"oven":null,"uses":["s1","i2"]},{"attention":"active","day":-1,"id":"s3","instruction":"Roughly chop the celery and carrots into big chunks, peel and cut the onion into wedges, and break the garlic bulb into cloves. Keep in a covered box in the fridge until tomorrow.","label":"Chop trivet veg","mins":10,"oven":null,"uses":["i5","i6","i7","i8"]},{"attention":"active","day":0,"id":"s4","instruction":"Put a 25 x 35 cm roasting tray on the hob over a high heat, add 1 tablespoon of oil, then sear the beef for a few minutes until browned all over.","label":"Sear","mins":8,"oven":null,"uses":["s2","i4"]},{"attention":"passive","day":0,"id":"s5","instruction":"Add the veg, bay and rosemary to the tray, jiggling it to coat the veg in the juices, then roast. For a 2 kg joint, start checking at 50 minutes: take it out at 50-52°C in the centre for medium and blushing. Baste halfway, and add a splash of water if the veg looks dry.","label":"Roast on trivet","mins":55,"oven":"160°C fan","uses":["s4","s3","i9","i10"]},{"attention":"passive","day":0,"id":"s6","instruction":"Lift the beef onto a board, cover loosely with foil and a clean tea towel, and rest for about an hour while the gravy and sides cook. It stays warm, and the hot gravy goes over it at the table.","label":"Rest under foil","mins":65,"oven":null,"uses":["s5"]},{"attention":"active","day":0,"id":"s7","instruction":"Put the tray on the hob over a medium heat. Sprinkle in the flour, then mash everything with a potato masher, scraping up all the sticky bits from the base of the tray.","label":"Mash in flour","mins":5,"oven":null,"uses":["s5","i11"]},{"attention":"active","day":0,"id":"s8","instruction":"Stir in the jam, pour in the wine and let it bubble for a minute or two, then pour in the stock and bring to the boil.","label":"Jam, wine & stock","mins":5,"oven":null,"uses":["s7","i12","i13","i14"]},{"attention":"passive","day":0,"id":"s9","instruction":"Turn the heat down low and simmer for around 30 minutes, stirring now and then, until thickened and reduced.","label":"Simmer","mins":30,"oven":null,"uses":["s8"]},{"attention":"active","day":0,"id":"s10","instruction":"Pour the gravy through a sieve into a pan, pushing everything through with the back of a spoon. Keep warm over a low heat, skimming off any fat.","label":"Sieve & keep warm","mins":5,"oven":null,"uses":["s9"]},{"attention":"active","day":0,"id":"s11","instruction":"Carve the beef into thin slices and serve with the gravy.","label":"Carve & serve","mins":10,"oven":null,"uses":["s6","s10"]}],"title":"Roast beef (2 kg)","id":"roast-topside-beef"},{"color":1,"ingredients":[{"id":"i1","item":"Maris Piper potatoes","note":"peeled","qty":1,"unit":"kg"},{"id":"i2","item":"duck or goose fat","note":"or 100ml olive oil","qty":100,"unit":"g"},{"id":"i3","item":"flour","note":"","qty":2,"unit":"tsp"},{"id":"i4","item":"sea salt flakes","note":"to serve","qty":null,"unit":""},{"id":"i5","item":"salt","note":"for the boiling water","qty":null,"unit":""}],"order":1797959184141,"servings":"Serves 4","source":"https://www.bbcgoodfood.com/recipes/ultimate-roast-potatoes?googsrc=ai-uk","steps":[{"attention":"active","day":-1,"id":"s1","instruction":"Peel the potatoes and cut each into 4 even-sized pieces if medium, or 2-3 pieces if smaller (about 5cm pieces).","label":"Peel and cut","mins":10,"oven":null,"uses":["i1"]},{"attention":"active","day":-1,"id":"s2","instruction":"Put the potatoes in a large pan with just enough water to barely cover them. Add salt and bring to a full rolling boil, then lower the heat and simmer uncovered, reasonably vigorously, for 2 minutes.","label":"Parboil","mins":12,"oven":null,"uses":["s1","i5"]},{"attention":"active","day":-1,"id":"s3","instruction":"Drain the potatoes in a colander, then shake the colander back and forth a few times to fluff up the outsides.","label":"Drain and fluff","mins":2,"oven":null,"uses":["s2"]},{"attention":"active","day":-1,"id":"s4","instruction":"Sprinkle with the flour and give another shake or two so the potatoes are evenly and thinly coated. Spread them out on a tray, leave to cool, then keep in the fridge uncovered overnight so the surface dries and crisps.","label":"Flour coat","mins":2,"oven":null,"uses":["s3","i3"]},{"attention":"passive","day":0,"id":"s5","instruction":"Put the duck or goose fat (or olive oil) into the roasting tin and heat it in the oven for a few minutes until really hot.","label":"Heat fat","mins":5,"oven":"200°C fan","uses":["i2"]},{"attention":"active","day":0,"id":"s6","instruction":"Carefully put the potatoes into the hot fat, where they will sizzle, then turn and roll them around to coat all over. Spread them in a single layer with plenty of room.","label":"Coat in fat","mins":3,"oven":null,"uses":["s4","s5"]},{"attention":"passive","day":0,"id":"s7","instruction":"Roast the potatoes for 15 minutes, then turn them over. Roast for another 15 minutes and turn them over again.","label":"Roast and turn","mins":30,"oven":"200°C fan","uses":["s6"]},{"attention":"passive","day":0,"id":"s8","instruction":"Return the potatoes to the oven for another 10-20 minutes, until really golden and crisp. Straight from the fridge they can take a little longer: if so, leave them in while you carve. The colouring will be uneven, which is what you want.","label":"Roast until crisp","mins":20,"oven":"200°C fan","uses":["s7"]},{"attention":"active","day":0,"id":"s9","instruction":"Scatter with the sea salt flakes and serve straightaway.","label":"Salt and serve","mins":1,"oven":null,"uses":["s8","i4"]}],"title":"Roast potatoes","id":"ultimate-roast-potatoes-q3hy"}],"settings":{"cooks":1,"prepBy":"20:00","serveAt":"2026-12-25T14:00","shelves":3,"title":"Christmas dinner"}}</script>
+<script>
+(() => {
+"use strict";
+const MIN = 60000;
+const AXIS_H = 28, ROW_H = matchMedia("(pointer: coarse)").matches ? 30 : 26, GROUP_H = 30, LANE_H = 24, PAD = 20, GAPW = 110, MINW = 132, COMPRESS = 50, SERVEW = 100;
+const DEFAULTS = { title: "Christmas dinner", serveAt: "2026-12-25T14:00", prepBy: "20:00", cooks: 2, shelves: 3 };
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const clone = o => JSON.parse(JSON.stringify(o ?? {}));
+const pad = n => String(n).padStart(2, "0");
+function lsGet(k, d) { try { const v = localStorage.getItem("ccs:" + k); return v == null ? d : JSON.parse(v); } catch { return d; } }
+function lsSet(k, v) { try { localStorage.setItem("ccs:" + k, JSON.stringify(v)); } catch {} }
+
+const S = { recipes: new Map(), settings: { ...DEFAULTS }, timer: { running: false, planAt: null, wallAt: null }, loaded: false, mode: "loading" };
+const ui = { tab: "plan", day: null, ppm: lsGet("ppm", 3), selected: null, speak: lsGet("speak", false), lastUserScroll: 0 };
+let PLAN = null, db = null, tts = null, lastPN = null;
+
+/* ---------- time helpers ---------- */
+function parseLocal(s) { const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(s || ""); return m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]).getTime() : null; }
+const fmtT = ms => { const d = new Date(ms); return pad(d.getHours()) + ":" + pad(d.getMinutes()); };
+const dayKey = ms => { const d = new Date(ms); return d.getFullYear() * 10000 + d.getMonth() * 100 + d.getDate(); };
+function dayName(ms) {
+  const d = new Date(ms), md = (d.getMonth() + 1) * 100 + d.getDate();
+  if (md === 1224) return "Christmas Eve"; if (md === 1225) return "Christmas Day"; if (md === 1226) return "Boxing Day";
+  return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+}
+function fmtDur(min) { min = Math.round(min); if (min < 60) return min + " m"; const h = Math.floor(min / 60), m = min % 60; return h + " h" + (m ? " " + pad(m) + " m" : ""); }
+function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? h + ":" + pad(m) + ":" + pad(x) : m + ":" + pad(x); }
+function fmtQty(q) {
+  if (q == null || q === "") return "";
+  const whole = Math.floor(q), f = q - whole, fr = [[.25, "¼"], [.5, "½"], [.75, "¾"], [1 / 3, "⅓"], [2 / 3, "⅔"]].find(([v]) => Math.abs(v - f) < .02);
+  if (f < .01) return String(whole);
+  if (fr) return (whole ? whole : "") + fr[1];
+  return String(Math.round(q * 100) / 100);
+}
+const qtyText = i => [fmtQty(i.qty), i.unit].filter(Boolean).join(" ");
+const ingText = i => i ? [qtyText(i), i.item].filter(Boolean).join(" ") + (i.note ? ", " + i.note : "") : "";
+function planNow() { const t = S.timer; if (t.planAt == null) return null; return t.running ? t.planAt + (Date.now() - t.wallAt) : t.planAt; }
+
+/* ---------- store: db capability, localStorage fallback ---------- */
+const writeQ = new Map();
+function queueWrite(key, fn) {
+  const q = writeQ.get(key) || { running: false, next: null };
+  q.next = fn; writeQ.set(key, q);
+  if (!q.running) pump(q);
+}
+async function pump(q) {
+  q.running = true;
+  while (q.next) { const f = q.next; q.next = null; try { await f(); } catch (e) { toast(e?.code === "quota_exceeded" ? "Storage is full. Delete a recipe to make room." : e?.code === "invalid_argument" ? "You can view this plan but not change it." : "Couldn't save that change. Check your connection."); } }
+  q.running = false;
+}
+function persistLocal() { lsSet("recipes", [...S.recipes.values()]); lsSet("settings", S.settings); lsSet("timer", S.timer); }
+// A first visit starts from the recipes bundled into the page.
+function loadLocal() { const seed = lsGet("recipes", null) == null ? JSON.parse($("#seed").textContent) : null; ((seed ? seed.recipes : lsGet("recipes", [])) || []).forEach(r => r && r.id && S.recipes.set(r.id, r)); S.settings = { ...DEFAULTS, ...seed?.settings, ...lsGet("settings", {}) }; S.timer = { ...S.timer, ...lsGet("timer", {}) }; }
+function body(r) { const { id, ...rest } = r; return clone(rest); }
+function saveRecipe(r) { S.recipes.set(r.id, r); scheduleRender(); if (db) queueWrite("r:" + r.id, () => db.collection("recipes").doc(r.id).set(body(r))); else persistLocal(); }
+function deleteRecipe(id) { S.recipes.delete(id); scheduleRender(); if (db) queueWrite("r:" + id, () => db.collection("recipes").doc(id).delete()); else persistLocal(); }
+function saveSettings(patch) { S.settings = { ...S.settings, ...patch }; scheduleRender(); if (db) queueWrite("settings", () => db.doc("plan/settings").set(clone(S.settings))); else persistLocal(); }
+function saveTimer(t) { S.timer = t; lastPN = null; onTimerChange(); if (db) queueWrite("timer", () => db.doc("plan/timer").set(clone(t))); else persistLocal(); }
+
+function setStatus(msg) { const el = $("#statusLine"); el.textContent = msg || ""; el.hidden = !msg; }
+
+async function initStore() {
+  const slow = setTimeout(() => { if (!S.loaded) setStatus("Your saved plan can't be reached yet. Changes may not be saved."); }, 10000);
+  let api = null;
+  try { api = window.claude?.use ? await window.claude.use("db") : null; } catch { api = null; }
+  if (!api) { clearTimeout(slow); S.mode = "local"; loadLocal(); S.loaded = true; setStatus(S.recipes.size ? "" : ""); scheduleRender(); onTimerChange(); return; }
+  db = api; S.mode = "db";
+  db.collection("recipes").onSnapshot(snap => {
+    S.recipes = new Map(snap.docs.map(d => [d.id, { ...clone(d.data()), id: d.id }]));
+    if (!snap.metadata.fromCache || snap.size) { S.loaded = true; }
+    if (!snap.metadata.fromCache) { clearTimeout(slow); setStatus(""); }
+    scheduleRender();
+  }, e => { clearTimeout(slow); S.loaded = true; setStatus("Saved recipes couldn't be loaded (" + e.code + "). Reload the page to try again."); scheduleRender(); });
+  db.doc("plan/settings").onSnapshot(s => { S.settings = { ...DEFAULTS, ...(s.exists ? clone(s.data()) : {}) }; scheduleRender(); }, () => {});
+  db.doc("plan/timer").onSnapshot(s => {
+    if (!s.exists) return;
+    const t = { running: false, planAt: null, wallAt: null, ...clone(s.data()) };
+    if (JSON.stringify(t) === JSON.stringify(S.timer)) return;
+    S.timer = t; lastPN = null; onTimerChange();
+  }, () => {});
+}
+
+/* ---------- scheduling ---------- */
+function recipesSorted() { return [...S.recipes.values()].sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.title).localeCompare(String(b.title))); }
+
+function fits(placed, a, b, k) {
+  const ov = placed.filter(p => p.start < b && p.end > a);
+  if (ov.length < k) return true;
+  const ev = [];
+  ov.forEach(p => { ev.push([Math.max(a, p.start), 1], [Math.min(b, p.end), -1]); });
+  ev.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+  let c = 0;
+  for (const [, d] of ev) { c += d; if (c >= k) return false; }
+  return true;
+}
+
+// Oven settings are compared as conventional °C: fan runs about 20°C hotter, gas marks follow the usual table.
+const GAS = { 1: 140, 2: 150, 3: 170, 4: 180, 5: 190, 6: 200, 7: 220, 8: 230, 9: 240 };
+const OVEN_TOL = 10;
+function ovenTemp(str) {
+  const s = String(str || "");
+  const ms = [...s.matchAll(/(\d{2,3})\s*°?\s*([CF])?(\s*\(?\s*fan)?/gi)].map(m => {
+    let v = +m[1];
+    if (/f/i.test(m[2] || "") || (!m[2] && v > 260)) v = Math.round((v - 32) * 5 / 9);
+    return { v, fan: !!m[3] };
+  });
+  const conv = ms.find(m => !m.fan), fan = ms.find(m => m.fan);
+  if (conv) return conv.v;
+  if (fan) return fan.v + 20;
+  const g = s.match(/gas(?:\s*mark)?\s*(\d)/i);
+  return g ? GAS[g[1]] ?? null : null;
+}
+const tempsMatch = (a, b) => a == null || b == null || Math.abs(a - b) <= OVEN_TOL;
+
+function layoutRows(r, nodes) {
+  const ing = new Map((r.ingredients || []).map(i => [i.id, i])), steps = new Map((r.steps || []).map(s => [s.id, s]));
+  const rows = [], spans = new Map(), visiting = new Set(), usedIng = new Set(), claimed = new Set();
+  const visit = s => {
+    if (spans.has(s.id)) return spans.get(s.id);
+    if (visiting.has(s.id)) return null;
+    visiting.add(s.id);
+    let lo = Infinity, hi = -Infinity;
+    const take = (a, b) => { lo = Math.min(lo, a); hi = Math.max(hi, b); };
+    for (const u of s.uses || []) {
+      if (ing.has(u)) { rows.push({ ing: ing.get(u), step: s }); usedIng.add(u); take(rows.length - 1, rows.length - 1); }
+      else if (steps.has(u)) {
+        // A step whose result feeds a second branch is repeated there as its own row, as in the tabular recipe format.
+        if (claimed.has(u)) { rows.push({ ing: null, ref: steps.get(u), step: s }); take(rows.length - 1, rows.length - 1); }
+        else { claimed.add(u); const sp = visit(steps.get(u)); if (sp) take(sp[0], sp[1]); }
+      }
+    }
+    if (lo === Infinity) { rows.push({ ing: null, step: s }); take(rows.length - 1, rows.length - 1); }
+    const sp = [lo, hi]; spans.set(s.id, sp); return sp;
+  };
+  (r.steps || []).filter(s => { const n = nodes.get(r.id + "/" + s.id); return n && !n.consumers.length; }).forEach(visit);
+  (r.steps || []).forEach(visit);
+  for (const i of r.ingredients || []) if (!usedIng.has(i.id)) rows.push({ ing: i, step: null });
+  if (!rows.length) rows.push({ ing: null, step: null });
+  return { rows, spans };
+}
+
+function buildPlan() {
+  const recipes = recipesSorted();
+  const serve = parseLocal(S.settings.serveAt) ?? parseLocal(DEFAULTS.serveAt);
+  const [ph, pm] = String(S.settings.prepBy || "20:00").split(":").map(Number);
+  const deadline = day => { if (!(day < 0)) return serve; const d = new Date(serve); d.setDate(d.getDate() + day); d.setHours(ph || 0, pm || 0, 0, 0); return Math.min(d.getTime(), serve); };
+  const nodes = new Map();
+  recipes.forEach((r, ri) => {
+    if (r.color == null) r.color = ri % 7;
+    for (const s of r.steps || []) nodes.set(r.id + "/" + s.id, { key: r.id + "/" + s.id, r, s, dur: Math.max(1, Math.round(+s.mins || 1)) * MIN, active: s.attention !== "passive", oven: !!s.oven, temp: s.oven ? ovenTemp(s.oven) : null, day: Math.min(0, Math.max(-7, s.day | 0)), inputs: [], consumers: [], start: null, end: null, depth: null });
+  });
+  for (const n of nodes.values()) for (const u of n.s.uses || []) { const m = nodes.get(n.r.id + "/" + u); if (m && m !== n) { n.inputs.push(m); m.consumers.push(n); } }
+  const all = [...nodes.values()];
+  if (!all.length) return { empty: true, serve, nodes };
+
+  // Backward list scheduling: everything as late as possible, hands-on steps limited to the number of cooks.
+  // The oven is checked afterwards rather than planned around: moving a dish to make room (heating oil too early,
+  // finishing potatoes long before serving) is a cooking judgement, so clashes are shown for the cook to settle.
+  const cooks = Math.max(1, Math.min(6, +S.settings.cooks || 2));
+  const shelves = Math.max(1, Math.min(6, +S.settings.shelves || 3));
+  const left = new Map(all.map(n => [n, n.consumers.length]));
+  const ready = all.filter(n => !n.consumers.length), placed = [];
+  const latest = n => Math.min(deadline(n.day), ...n.consumers.map(c => c.start));
+  while (ready.length) {
+    let bi = 0, bv = -Infinity;
+    ready.forEach((n, i) => { const v = latest(n); if (v > bv) { bv = v; bi = i; } });
+    const n = ready.splice(bi, 1)[0];
+    let e = bv;
+    if (n.active) {
+      const cands = [...new Set([e, ...placed.filter(p => p.start < e).map(p => p.start)])].sort((a, b) => b - a);
+      for (const c of cands) if (fits(placed, c - n.dur, c, cooks)) { e = c; break; }
+    }
+    n.end = e; n.start = e - n.dur;
+    if (n.active) placed.push(n);
+    for (const m of n.inputs) { left.set(m, left.get(m) - 1); if (left.get(m) === 0) ready.push(m); }
+  }
+  for (const n of all) if (n.start == null) { n.end = deadline(n.day); n.start = n.end - n.dur; }
+  const depth = (n, seen = new Set()) => { if (n.depth != null) return n.depth; if (seen.has(n)) return 1; seen.add(n); n.depth = 1 + Math.max(0, ...n.inputs.map(m => depth(m, seen))); return n.depth; };
+  all.forEach(n => depth(n));
+
+  // Each day gets its own tab: the sheet shows that day's steps and only the ingredient rows they cover.
+  const byDay = new Map();
+  all.forEach(n => { const k = dayKey(n.start); if (!byDay.has(k) || byDay.get(k) > n.start) byDay.set(k, n.start); });
+  const dayStarts = [...byDay.entries()].sort((a, b) => a[1] - b[1]).map(([key, t]) => {
+    const ns = all.filter(n => dayKey(n.start) === key);
+    return { key, t, end: Math.max(...ns.map(n => n.end)), count: ns.length, hands: ns.filter(n => n.active).reduce((h, n) => h + n.dur / MIN, 0), name: dayName(t), label: key === dayKey(serve) ? dayName(t) : dayName(t) + " prep" };
+  });
+  if (!dayStarts.some(d => d.key === ui.day)) {
+    const pn = planNow(), tk = pn == null ? null : dayKey(pn);
+    ui.day = dayStarts.some(d => d.key === tk) ? tk : (dayStarts.find(d => d.end >= Date.now()) || dayStarts[dayStarts.length - 1]).key;
+  }
+  const onDay = n => dayKey(n.start) === ui.day, isServeDay = ui.day === dayKey(serve), vis = all.filter(onDay);
+
+  const groups = recipes.map(r => {
+    const gn = (r.steps || []).map(s => nodes.get(r.id + "/" + s.id)).filter(Boolean), shown = gn.filter(onDay);
+    const { rows, spans } = layoutRows(r, nodes);
+    const keep = new Set(), span = n => spans.get(n.s.id) || [0, 0];
+    shown.forEach(n => { const [lo, hi] = span(n); for (let i = lo; i <= hi; i++) keep.add(i); });
+    if (isServeDay) rows.forEach((row, i) => { if (!row.step) keep.add(i); });
+    const idx = [...keep].sort((a, b) => a - b), rank = new Map(idx.map((v, i) => [v, i]));
+    return { r, rows: idx.map(i => rows[i]), spans: new Map(shown.map(n => [n.s.id, span(n).map(i => rank.get(i))])), nodes: shown, maxDepth: Math.max(1, ...gn.map(n => n.depth)) };
+  }).filter(g => g.rows.length);
+
+  // Piecewise time axis: linear where something is happening, long idle stretches squeezed, short steps widened to stay readable.
+  const ppm = ui.ppm;
+  const evs = [...new Set([...vis.flatMap(n => [n.start, n.end]), ...(isServeDay ? [serve] : [])])].sort((a, b) => a - b);
+  const segs = [];
+  for (let i = 0; i < evs.length - 1; i++) {
+    const a = evs[i], b = evs[i + 1], mins = (b - a) / MIN;
+    const busy = vis.some(n => n.active && n.start < b && n.end > a);
+    const comp = !busy && mins > COMPRESS;
+    segs.push({ a, b, w: comp ? GAPW : mins * ppm, comp });
+  }
+  [...vis].sort((p, q) => p.dur - q.dur).forEach(n => {
+    const idx = []; segs.forEach((s, i) => { if (s.a >= n.start && s.b <= n.end) idx.push(i); });
+    const w = idx.reduce((t, i) => t + segs[i].w, 0);
+    if (idx.length && w < MINW) { const add = (MINW - w) / idx.length; idx.forEach(i => { segs[i].w += add; }); }
+  });
+  let x = PAD; segs.forEach(s => { s.x0 = x; x += s.w; s.x1 = x; });
+  const t0 = evs[0], tEnd = evs[evs.length - 1], xEnd = x;
+  const W = xEnd + (isServeDay ? SERVEW + 24 : PAD);
+  const xOf = t => {
+    if (t <= t0) return Math.max(0, PAD - (t0 - t) / MIN * ppm);
+    if (t >= tEnd) return Math.min(W, xEnd + (t - tEnd) / MIN * ppm);
+    let lo = 0, hi = segs.length - 1;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (segs[mid].b < t) lo = mid + 1; else hi = mid; }
+    const s = segs[lo]; return s.x0 + (t - s.a) / (s.b - s.a) * s.w;
+  };
+  const tOf = px => {
+    if (px <= PAD) return t0 - (PAD - px) / ppm * MIN;
+    if (px >= xEnd) return tEnd + (px - xEnd) / ppm * MIN;
+    const s = segs.find(s => px <= s.x1) || segs[segs.length - 1];
+    return s.a + (px - s.x0) / s.w * (s.b - s.a);
+  };
+
+  const ticks = []; let lastX = -1e9, prevComp = true;
+  const stepM = (ppm >= 5 ? 15 : 30) * MIN;
+  for (const s of segs) {
+    if (s.comp) { prevComp = true; lastX = Math.max(lastX, s.x1 - 28); continue; }
+    if (prevComp) { const px = s.x0; if (px - lastX >= 46) { ticks.push({ x: px, label: fmtT(s.a) }); lastX = px; } }
+    prevComp = false;
+    const off = new Date(s.a).getTimezoneOffset() * MIN;
+    for (let t = Math.ceil((s.a - off) / stepM) * stepM + off; t <= s.b; t += stepM) { const px = xOf(t); if (px - lastX >= 56) { ticks.push({ x: px, label: fmtT(t) }); lastX = px; } }
+  }
+
+  // Oven lanes are shelves; a dish that needs a shelf beyond the last one is a clash too.
+  const ovenNodes = all.filter(n => n.oven).sort((a, b) => a.start - b.start), laneEnd = [], oven = [];
+  for (const n of ovenNodes) { let l = laneEnd.findIndex(e => e <= n.start); if (l < 0) { l = laneEnd.length; laneEnd.push(0); } laneEnd[l] = n.end; oven.push({ n, lane: l, clash: l >= shelves }); }
+  const clashes = [], full = [];
+  for (let i = 0; i < oven.length; i++) for (let j = i + 1; j < oven.length; j++) {
+    const a = oven[i].n, b = oven[j].n;
+    if (a.start < b.end && b.start < a.end && !tempsMatch(a.temp, b.temp)) { oven[i].clash = oven[j].clash = true; clashes.push({ a, b, from: Math.max(a.start, b.start), to: Math.min(a.end, b.end) }); }
+  }
+  oven.filter(o => o.lane >= shelves).forEach(o => full.push(o.n));
+  // Overlapping clashes merge into one window listing every dish involved.
+  const clashWins = [];
+  for (const c of clashes.sort((p, q) => p.from - q.from)) {
+    const w = clashWins[clashWins.length - 1];
+    if (w && c.from <= w.to) { w.to = Math.max(w.to, c.to); w.nodes.add(c.a).add(c.b); }
+    else clashWins.push({ from: c.from, to: c.to, nodes: new Set([c.a, c.b]) });
+  }
+
+  const ovenDay = oven.filter(o => onDay(o.n));
+  return { empty: false, serve, nodes, all, dishes: recipes.length, groups, segs, x: xOf, t: tOf, W, ticks, oven, ovenDay, ovenLanes: ovenDay.length ? Math.max(shelves, ...ovenDay.map(o => o.lane + 1)) : 0, shelves, clashes: clashWins, full, dayStarts, isServeDay };
+}
+
+/* ---------- rendering ---------- */
+let renderPending = false;
+function scheduleRender() { if (renderPending) return; renderPending = true; requestAnimationFrame(() => { renderPending = false; renderAll(); }); }
+function renderAll() {
+  $("#mealTitle").textContent = S.settings.title || DEFAULTS.title;
+  const serve = parseLocal(S.settings.serveAt);
+  $("#mealSub").textContent = serve ? "Serving " + dayName(serve) + " at " + fmtT(serve) : "Tabular recipes on one timeline";
+  PLAN = buildPlan();
+  renderSettings(); renderDayTabs(); renderSheet(); renderControls(); renderNowDyn(); renderDetail(); renderWarnings();
+  renderShopping(); renderRecipes();
+}
+const leftW = () => (innerWidth < 640 ? 150 : 250);
+
+function renderSettings() {
+  const sv = $("#setServe"), sp = $("#setPrep"), sc = $("#setCooks"), so = $("#setShelves");
+  if (document.activeElement !== sv) sv.value = S.settings.serveAt || "";
+  if (document.activeElement !== sp) sp.value = S.settings.prepBy || "";
+  if (document.activeElement !== sc) sc.value = String(S.settings.cooks || 2);
+  if (document.activeElement !== so) so.value = String(S.settings.shelves || 3);
+  document.querySelectorAll("#zoom button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.z === ui.ppm)));
+}
+
+function renderDayTabs() {
+  const el = $("#dayTabs"), days = PLAN && !PLAN.empty ? PLAN.dayStarts : [], pn = planNow();
+  el.hidden = !days.length;
+  el.innerHTML = days.map(d => `<button role="tab" data-day="${d.key}" aria-selected="${d.key === ui.day}">${pn != null && dayKey(pn) === d.key ? '<span class="live" title="The timer is on this day"></span>' : ""}${esc(d.name)}<small>${fmtT(d.t)}–${fmtT(d.end)}</small></button>`).join("");
+}
+function showDay(key) {
+  if (key === ui.day) return;
+  ui.day = key; renderAll();
+  const sc = $("#sheetScroll"); sc.scrollLeft = 0; sc.scrollTop = 0;
+}
+
+// Oven bars have little room: "Roast beef (2 kg)" reads as "Roast beef".
+const shortTitle = t => String(t).replace(/\s*\([^)]*\)\s*$/, "");
+
+function renderSheet() {
+  const host = $("#sheetScroll"), P = PLAN;
+  if (!S.loaded) { host.innerHTML = '<div class="empty">Loading your recipes…</div>'; return; }
+  if (!P || P.empty) {
+    host.innerHTML = '<div class="empty"><h3>No recipes yet</h3><p>Paste a recipe into Import. It appears here as a tabular recipe on a shared timeline, with every dish finishing at serving time.</p><button class="btn primary" data-goto="import">Import a recipe</button></div>';
+    return;
+  }
+  const LW = leftW(), L = [], R = [], G = [];
+  let y = AXIS_H;
+  const ovenH = P.ovenLanes ? P.ovenLanes * LANE_H + 8 : 0;
+  if (ovenH) {
+    L.push(`<div class="lrow lane" style="top:${y}px;height:${ovenH}px">Oven · ${P.shelves} shelves</div>`);
+    R.push(`<div class="band lane" style="top:${y}px;height:${ovenH}px"></div>`);
+  }
+  for (let l = P.shelves; l < P.ovenLanes; l++) R.push(`<div class="band lane over" style="top:${y + 4 + l * LANE_H}px;height:${LANE_H}px"></div>`);
+  for (const o of P.ovenDay) {
+    const x0 = P.x(o.n.start), x1 = P.x(o.n.end);
+    R.push(`<div class="oven-bar${o.clash ? " clash" : ""}" data-key="${esc(o.n.key)}" style="--rc:var(--r${(o.n.r.color | 0) % 7});left:${x0 + 2}px;width:${Math.max(8, x1 - x0 - 4)}px;top:${y + 5 + o.lane * LANE_H}px;height:${LANE_H - 4}px" title="${esc(o.n.r.title + ": " + o.n.s.label + " at " + o.n.s.oven)}"><b>${esc(shortTitle(o.n.r.title))}</b><span>${esc(o.n.s.oven)}</span></div>`);
+  }
+  y += ovenH;
+  const bodyTop = y;
+  for (const g of P.groups) {
+    const rc = `--rc:var(--r${(g.r.color | 0) % 7})`;
+    L.push(`<div class="lrow ghead" style="top:${y}px;height:${GROUP_H}px;${rc}"><span class="sw"></span><span class="gt">${esc(g.r.title)}</span>${g.r.servings ? `<span class="gs">${esc(g.r.servings)}</span>` : ""}</div>`);
+    R.push(`<div class="band ghead" style="top:${y}px;height:${GROUP_H}px;${rc}"></div>`);
+    y += GROUP_H;
+    const top0 = y;
+    g.rows.forEach((row, i) => {
+      const alt = i % 2 ? " alt" : "";
+      const inner = row.ing ? `<span class="q">${esc(qtyText(row.ing))}</span><span class="it">${esc(row.ing.item)}${row.ing.note ? `<span class="note">, ${esc(row.ing.note)}</span>` : ""}</span>` : row.ref ? `<span class="q">↳</span><span class="it muted">${esc(row.ref.label)}, from above</span>` : `<span class="q"></span><span class="it muted">${row.step ? "no ingredients" : ""}</span>`;
+      L.push(`<div class="lrow${alt}" style="top:${y}px;height:${ROW_H}px" title="${esc(ingText(row.ing))}">${inner}</div>`);
+      R.push(`<div class="band${alt}" style="top:${y}px;height:${ROW_H}px"></div>`);
+      y += ROW_H;
+    });
+    for (const n of g.nodes) {
+      const [lo, hi] = g.spans.get(n.s.id) || [0, 0];
+      const x0 = P.x(n.start), x1 = P.x(n.end), lvl = Math.max(1, Math.min(4, Math.ceil(n.depth / g.maxDepth * 4)));
+      const fit = hi === lo ? " one" : hi - lo === 1 ? " two" : "";
+      R.push(`<button class="cell d${lvl}${n.active ? "" : " passive"}${fit}" data-key="${esc(n.key)}" style="${rc};left:${x0 + 2}px;width:${Math.max(10, x1 - x0 - 4)}px;top:${top0 + lo * ROW_H + 2}px;height:${(hi - lo + 1) * ROW_H - 4}px" title="${esc(n.s.instruction || n.s.label)}"><span class="lbl">${esc(n.s.label)}</span><span class="meta">${fmtDur(n.dur / MIN)} · ${fmtT(n.start)}</span>${n.s.oven ? `<span class="meta ov">${esc(n.s.oven)}</span>` : ""}</button>`);
+    }
+  }
+  const H = y + 12;
+  const sx = P.x(P.serve);
+  if (P.isServeDay) R.push(`<div class="serve" style="left:${sx + 8}px;top:${bodyTop + 4}px;height:${H - bodyTop - 16}px;width:${SERVEW - 20}px"><span>Serve</span><b>${fmtT(P.serve)}</b></div>`);
+  for (const s of P.segs) if (s.comp) G.push(`<div class="gap" style="left:${s.x0}px;width:${s.w}px;top:${AXIS_H}px;height:${H - AXIS_H}px"></div>`);
+  const A = [];
+  P.ticks.forEach(t => A.push(`<div class="tick" style="left:${t.x}px">${t.label}</div>`));
+  P.segs.forEach(s => { if (s.comp) A.push(`<div class="gaplabel" style="left:${s.x0}px;width:${s.w}px" title="Nothing happens for ${fmtDur((s.b - s.a) / MIN)}, so this stretch is squeezed">+${fmtDur((s.b - s.a) / MIN)}</div>`); });
+  A.push('<div class="nowbubble" id="nowBubble" hidden></div>');
+  host.innerHTML = `<div class="sheet" style="width:${LW + P.W}px;height:${H}px"><div class="left" style="width:${LW}px;height:${H}px"><div class="corner" style="height:${AXIS_H}px">Ingredients</div>${L.join("")}</div><div class="right" id="sheetRight" style="width:${P.W}px;height:${H}px"><div class="axis" id="axis" style="height:${AXIS_H}px" title="Tap to move the timer to this time">${A.join("")}</div>${G.join("")}${R.join("")}<div class="past" id="past" style="top:${AXIS_H}px;height:${H - AXIS_H}px"></div><div class="nowline" id="nowLine" style="top:${AXIS_H}px;height:${H - AXIS_H}px" hidden></div></div></div>`;
+  P.H = H; P.LW = LW;
+  updateTimeline(false);
+}
+
+function updateTimeline(follow = true) {
+  const P = PLAN; if (!P || P.empty || !P.H) return;
+  const pn = planNow(), line = $("#nowLine"), past = $("#past"), bub = $("#nowBubble");
+  if (!line) return;
+  if (pn == null) { line.hidden = true; bub.hidden = true; past.style.width = "0px"; }
+  else {
+    const x = P.x(pn), here = dayKey(pn) === ui.day;
+    line.hidden = !here; bub.hidden = !here;
+    line.style.left = x + "px"; past.style.width = Math.max(0, x) + "px"; bub.style.left = x + "px"; bub.textContent = fmtT(pn);
+    if (follow && here) followScroll(x);
+  }
+  document.querySelectorAll("#sheetScroll .cell").forEach(el => {
+    const n = P.nodes.get(el.dataset.key); if (!n) return;
+    el.classList.toggle("is-done", pn != null && pn >= n.end);
+    el.classList.toggle("is-now", pn != null && pn >= n.start && pn < n.end);
+    el.classList.toggle("is-sel", ui.selected === n.key);
+  });
+  document.querySelectorAll("#sheetScroll .oven-bar").forEach(el => el.classList.toggle("is-sel", ui.selected === el.dataset.key));
+}
+function followScroll(x, force = false) {
+  const sc = $("#sheetScroll"); if (!sc || !PLAN) return;
+  if (!force && (!S.timer.running || Date.now() - ui.lastUserScroll < 15000)) return;
+  const view = sc.clientWidth - PLAN.LW, rel = x - sc.scrollLeft;
+  if (force || rel < 40 || rel > view * 0.8) sc.scrollLeft = Math.max(0, x - view * 0.3);
+}
+
+function renderControls() {
+  const c = $("#controls"), t = S.timer, started = t.planAt != null;
+  const starts = PLAN && !PLAN.empty ? PLAN.dayStarts : [];
+  if (!starts.length) { c.innerHTML = ""; return; }
+  if (!started) {
+    c.innerHTML = starts.map(d => `<button class="btn primary big" data-act="start" data-t="${d.t}">Start ${esc(d.label)}<small>timer begins at ${fmtT(d.t)}</small></button>`).join("") +
+      `<button class="btn" data-act="clock" title="The timer follows the actual time of day">Follow the real clock</button>`;
+    return;
+  }
+  c.innerHTML = `<button class="btn primary" data-act="${t.running ? "pause" : "resume"}">${t.running ? "Pause" : "Resume"}</button>` +
+    `<button class="btn" data-act="shift" data-m="-5" title="Running behind: move the plan back 5 minutes">−5 m</button>` +
+    `<button class="btn" data-act="shift" data-m="5" title="Running ahead: move the plan on 5 minutes">+5 m</button>` +
+    `<button class="btn" data-act="next" title="Jump to the start of the next step">Next step</button>` +
+    `<button class="btn ghost" data-act="show">Show now</button>` +
+    (tts ? `<label class="chk"><input type="checkbox" id="speakToggle"${ui.speak ? " checked" : ""}> Read steps aloud</label>` : "") +
+    `<button class="btn ghost" data-act="stop">Stop cooking</button>` +
+    `<div class="jump">Jump to: ${starts.map(d => `<button class="link" data-act="start" data-t="${d.t}">${esc(d.label)}</button>`).join(" · ")} · <button class="link" data-act="clock">real clock</button></div>`;
+}
+
+let lastNowHTML = "";
+function renderNowDyn() {
+  updateDetailStatus();
+  const P = PLAN, pn = planNow();
+  const day = $("#clockDay"), clock = $("#clock"), sub = $("#clockSub");
+  if (!P || P.empty) { day.textContent = "Serving at"; clock.textContent = P ? fmtT(P.serve) : "--:--"; sub.textContent = "Import recipes to build the plan."; setNow(""); return; }
+  if (pn == null) {
+    day.textContent = "Serving at";
+    clock.textContent = fmtT(P.serve);
+    const hands = P.all.filter(n => n.active).reduce((t, n) => t + n.dur / MIN, 0);
+    sub.textContent = `${dayName(P.serve)} · ${P.dishes} dishes · ${fmtDur(hands)} hands-on`;
+    const sessions = P.dayStarts.map(d => `<li><button class="link" data-day="${d.key}" title="Show this day in the sheet">${esc(d.name)}</button><span class="mono">${fmtT(d.t)}–${fmtT(d.end)}</span><span class="muted">${d.count} steps · ${fmtDur(d.hands)} hands-on</span></li>`).join("");
+    setNow(`<span class="eyebrow">The plan</span><ul class="sessions">${sessions}</ul><details class="how"><summary>How the plan is timed</summary>Every dish is timed backwards from serving, as late as possible, with no more hands-on steps at once than you have cooks. Oven clashes are marked rather than moved: dishes share the oven only within 10°C of each other (fan counts as 20°C hotter) and only while there is a free shelf. Tap the time axis to move the timer.</details>`);
+    return;
+  }
+  const d = new Date(pn);
+  day.textContent = dayName(pn) + (S.timer.running ? "" : " · paused");
+  clock.innerHTML = `${pad(d.getHours())}:${pad(d.getMinutes())}<small>:${pad(d.getSeconds())}</small>`;
+  sub.textContent = pn < P.serve ? `Serve in ${fmtDur((P.serve - pn) / MIN)}` + (S.timer.running ? ` · on the table about ${fmtT(Date.now() + (P.serve - pn))}` : "") : "Dinner is served. Merry Christmas!";
+  const now = P.all.filter(n => pn >= n.start && pn < n.end).sort((a, b) => a.end - b.end);
+  const next = P.all.filter(n => n.start > pn).sort((a, b) => a.start - b.start).slice(0, 5);
+  const cards = now.map(n => `<div class="ncard" style="--rc:var(--r${(n.r.color | 0) % 7})"><div class="top"><span class="rn">${esc(n.r.title)}</span><span class="cd">${fmtCd(n.end - pn)}</span></div><h3>${esc(n.s.label)}</h3><span class="tag">${n.active ? "Hands-on" : "Walk away"}${n.s.oven ? " · " + esc(n.s.oven) : ""}</span><p>${esc(n.s.instruction || "")}</p><div class="bar"><i style="width:${Math.min(100, (pn - n.start) / n.dur * 100).toFixed(1)}%"></i></div></div>`).join("");
+  const nx = next.map(n => `<li><span class="in">in ${fmtCd(n.start - pn)}</span><span class="dot" style="--rc:var(--r${(n.r.color | 0) % 7})"></span><span><b>${esc(n.s.label)}</b> <span class="muted">· ${esc(n.r.title)} · ${fmtDur(n.dur / MIN)}${n.active ? "" : ", walk away"}</span></span></li>`).join("");
+  setNow(`<span class="eyebrow">Now</span>${cards ? `<div class="nowcards">${cards}</div>` : `<span class="muted">Nothing needs doing right now.${next[0] ? " Next step in " + fmtCd(next[0].start - pn) + "." : ""}</span>`}${nx ? `<span class="eyebrow">Up next</span><ul class="nextlist">${nx}</ul>` : ""}`);
+}
+// The selected step's status ticks without rebuilding the detail, so its edit fields keep focus.
+function stepStatus(n, pn) {
+  if (pn == null) return "";
+  if (pn < n.start) return "Starts in " + fmtCd(n.start - pn);
+  if (pn < n.end) return "Now · " + fmtCd(n.end - pn) + " left";
+  return "Done";
+}
+function updateDetailStatus() {
+  const el = $("#dStat"), n = PLAN && !PLAN.empty && ui.selected ? PLAN.nodes.get(ui.selected) : null;
+  if (!el || !n) return;
+  const pn = planNow();
+  el.textContent = stepStatus(n, pn);
+  el.classList.toggle("live", pn != null && pn >= n.start && pn < n.end);
+}
+function setNow(html) { if (html !== lastNowHTML) { $("#nowNext").innerHTML = html; lastNowHTML = html; } }
+
+function renderWarnings() {
+  const P = PLAN, el = $("#warnings");
+  if (!P || P.empty) { el.innerHTML = ""; return; }
+  el.innerHTML = [
+    ...P.clashes.map(w => `<li>Oven clash ${fmtT(w.from)}–${fmtT(w.to)}: ${[...new Set([...w.nodes].map(n => n.r.title + " " + n.s.oven))].map(esc).join(", ")}. Pick one temperature and adjust the times, or cook something earlier and keep it warm.</li>`),
+    ...P.full.map(n => `<li>Oven full ${fmtT(n.start)}–${fmtT(n.end)}: no free shelf for ${esc(n.r.title)} (${esc(n.s.label)}).</li>`),
+  ].join("");
+}
+
+const DAY_OPTS = [[0, "On the day"], [-1, "Day before"], [-2, "2 days before"], [-3, "3 days before"]];
+function renderDetail() {
+  const el = $("#detail"), n = PLAN && !PLAN.empty && ui.selected ? PLAN.nodes.get(ui.selected) : null;
+  el.hidden = !n; $("#nowNext").hidden = !!n;
+  if (!n) { ui.selected = null; el.innerHTML = ""; delete el.dataset.key; return; }
+  if (el.contains(document.activeElement) && document.activeElement.matches("input, select") && el.dataset.key === n.key) return;
+  el.dataset.key = n.key;
+  const ing = new Map((n.r.ingredients || []).map(i => [i.id, i])), st = new Map((n.r.steps || []).map(s => [s.id, s]));
+  const uses = (n.s.uses || []).map(u => ing.has(u) ? ingText(ing.get(u)) : st.has(u) ? "↳ " + st.get(u).label : null).filter(Boolean);
+  el.innerHTML = `<div class="dhead"><span class="rn"><span class="dot" style="--rc:var(--r${(n.r.color | 0) % 7})"></span>${esc(n.r.title)}</span><span class="dstat" id="dStat"></span><button class="btn ghost" data-act="unselect" title="Back to the plan (Esc)">Close</button></div>
+    <h3>${esc(n.s.label)}</h3>
+    <p>${esc(n.s.instruction || "")}</p>
+    <div class="facts"><span class="mono">${esc(dayName(n.start))} ${fmtT(n.start)}–${fmtT(n.end)}</span><span>${fmtDur(n.dur / MIN)}, ${n.active ? "hands-on" : "walk away"}</span>${n.s.oven ? `<span>Oven ${esc(n.s.oven)}</span>` : ""}${uses.length ? `<span>Combines: ${esc(uses.join(", "))}</span>` : ""}</div>
+    <div class="edits">
+      <label>Minutes <input type="number" min="1" max="4320" id="dMins" value="${Math.round(n.dur / MIN)}"></label>
+      <label>Type <select id="dAtt"><option value="active"${n.active ? " selected" : ""}>Hands-on</option><option value="passive"${n.active ? "" : " selected"}>Walk away</option></select></label>
+      <label>When <select id="dDay">${DAY_OPTS.map(([v, l]) => `<option value="${v}"${(n.s.day | 0) === v ? " selected" : ""}>${l}</option>`).join("")}</select></label>
+      <button class="btn" data-act="startHere">Set timer to this step</button>
+    </div>`;
+  updateDetailStatus();
+}
+function selectStep(key) {
+  ui.selected = ui.selected === key ? null : key;
+  renderDetail(); updateTimeline(false);
+  const box = $("#tab-plan .now");
+  if (ui.selected && box.getBoundingClientRect().top < 0) box.scrollIntoView({ block: "start", behavior: "smooth" });
+}
+function editStep(field, value) {
+  const n = PLAN?.nodes.get(ui.selected); if (!n) return;
+  const r = S.recipes.get(n.r.id); const s = r?.steps.find(x => x.id === n.s.id); if (!s) return;
+  s[field] = value; saveRecipe(r);
+}
+
+/* ---------- shopping ---------- */
+const normName = s => String(s || "").toLowerCase().replace(/\(.*?\)/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim().replace(/(?<=\w{3})(es|s)$/, "");
+const normUnit = u => { const x = String(u || "").toLowerCase().trim().replace(/\.$/, ""); return ({ grams: "g", gram: "g", kilograms: "kg", kilogram: "kg", millilitres: "ml", milliliters: "ml", litres: "l", liters: "l", tablespoon: "tbsp", tablespoons: "tbsp", teaspoon: "tsp", teaspoons: "tsp", rashers: "rasher", sprigs: "sprig", cloves: "clove" })[x] || x; };
+function shoppingItems() {
+  const items = new Map();
+  for (const r of recipesSorted()) for (const i of r.ingredients || []) {
+    let unit = normUnit(i.unit), qty = typeof i.qty === "number" ? i.qty : null;
+    if (unit === "kg" && qty != null) { unit = "g"; qty *= 1000; }
+    if (unit === "l" && qty != null) { unit = "ml"; qty *= 1000; }
+    const k = normName(i.item) + "|" + unit;
+    let e = items.get(k);
+    if (!e) { e = { k, item: i.item, unit, qty: null, recipes: new Map() }; items.set(k, e); }
+    if (qty != null) e.qty = (e.qty || 0) + qty;
+    e.recipes.set(r.id, r);
+  }
+  return [...items.values()].map(e => {
+    if (e.unit === "g" && e.qty >= 1000) { e.qty /= 1000; e.unit = "kg"; }
+    if (e.unit === "ml" && e.qty >= 1000) { e.qty /= 1000; e.unit = "l"; }
+    return e;
+  }).sort((a, b) => normName(a.item).localeCompare(normName(b.item)));
+}
+function renderShopping() {
+  const list = $("#shopList"), items = shoppingItems(), got = lsGet("got", {});
+  if (!items.length) { list.innerHTML = '<li><span></span><span></span><span class="muted">Import recipes to build the list.</span></li>'; return; }
+  list.innerHTML = items.map(e => `<li class="${got[e.k] ? "got" : ""}"><input type="checkbox" data-shop="${esc(e.k)}"${got[e.k] ? " checked" : ""} aria-label="Got ${esc(e.item)}"><span class="sq">${esc([fmtQty(e.qty), e.unit].filter(Boolean).join(" "))}</span><span class="si">${esc(e.item)}</span><span class="from">${[...e.recipes.values()].map(r => `<span class="dot" style="--rc:var(--r${(r.color | 0) % 7})" title="${esc(r.title)}"></span>`).join("")}</span></li>`).join("");
+}
+
+/* ---------- recipes editor ---------- */
+const saveTimers = new Map();
+function saveSoon(r) { clearTimeout(saveTimers.get(r.id)); saveTimers.set(r.id, setTimeout(() => saveRecipe(r), 450)); }
+function renderRecipes() {
+  const host = $("#recipesList");
+  if (host.contains(document.activeElement) && document.activeElement.matches("input, select, textarea")) return;
+  const rs = recipesSorted();
+  $("#removeExamples").hidden = !rs.some(r => r.example);
+  if (!rs.length) { host.innerHTML = '<p class="muted">No recipes yet.</p>'; return; }
+  host.innerHTML = rs.map(r => `<article class="rcard" data-id="${esc(r.id)}" style="--rc:var(--r${(r.color | 0) % 7})">
+    <header><button class="sw" data-ract="color" title="Change colour" aria-label="Change colour"></button>
+      <input class="r-title" data-f="title" value="${esc(r.title)}" aria-label="Recipe name">
+      <input class="r-serv" data-f="servings" value="${esc(r.servings || "")}" placeholder="Serves" aria-label="Servings">
+      <button class="btn ghost" data-ract="json">Edit JSON</button>
+      <button class="btn ghost" data-ract="del">Delete</button></header>
+    ${/^https:\/\//.test(r.source || "") ? `<a href="${esc(r.source)}" target="_blank" rel="noopener" style="font-size:13px">${esc(r.source)}</a>` : ""}
+    <div class="rbody"><div><h4>Ingredients</h4><ul>${(r.ingredients || []).map(i => `<li>${esc(ingText(i))}</li>`).join("")}</ul></div>
+      <div class="stepsTable"><h4>Steps</h4><table><thead><tr><th>Step</th><th>Min</th><th>Type</th><th>When</th><th>Oven</th></tr></thead><tbody>
+      ${(r.steps || []).map(s => `<tr data-sid="${esc(s.id)}"><td><input class="s-label" data-sf="label" value="${esc(s.label)}" aria-label="Step label"><div class="ins" style="font-size:12px;color:var(--muted);max-width:280px">${esc(s.instruction || "")}</div></td>
+        <td><input class="s-mins" type="number" min="1" data-sf="mins" value="${Math.round(+s.mins || 1)}" aria-label="Minutes"></td>
+        <td><select data-sf="attention" aria-label="Type"><option value="active"${s.attention !== "passive" ? " selected" : ""}>Hands-on</option><option value="passive"${s.attention === "passive" ? " selected" : ""}>Walk away</option></select></td>
+        <td><select data-sf="day" aria-label="When">${DAY_OPTS.map(([v, l]) => `<option value="${v}"${(s.day | 0) === v ? " selected" : ""}>${l}</option>`).join("")}</select></td>
+        <td><input class="s-oven" data-sf="oven" value="${esc(s.oven || "")}" placeholder="none" aria-label="Oven temperature"></td></tr>`).join("")}
+      </tbody></table></div></div>
+    <div class="jsonbox" hidden><textarea spellcheck="false" aria-label="Recipe JSON"></textarea><div class="row"><button class="btn primary" data-ract="apply">Apply JSON</button><button class="btn ghost" data-ract="json">Cancel</button><span class="err"></span></div></div>
+  </article>`).join("");
+}
+
+/* ---------- import ---------- */
+function num(v) {
+  if (typeof v === "number" && isFinite(v)) return v;
+  if (typeof v !== "string") return null;
+  const u = { "½": .5, "¼": .25, "¾": .75, "⅓": 1 / 3, "⅔": 2 / 3, "⅛": .125 };
+  let s = v.trim().replace(/[½¼¾⅓⅔⅛]/g, m => " " + u[m]);
+  let t = 0, ok = false;
+  for (const p of s.split(/\s+/)) {
+    if (/^\d+\/\d+$/.test(p)) { const [a, b] = p.split("/"); t += a / b; ok = true; }
+    else if (/^\d*\.?\d+$/.test(p)) { t += parseFloat(p); ok = true; }
+    else if (p) break;
+  }
+  return ok ? Math.round(t * 1000) / 1000 : null;
+}
+const str = (v, d, max) => { const s = v == null ? "" : String(v).trim(); return (s || d).slice(0, max); };
+function normalizeRecipe(raw) {
+  raw = raw && typeof raw === "object" ? raw : {};
+  const r = { title: str(raw.title || raw.name, "Untitled recipe", 120), servings: str(raw.servings ?? raw.recipeYield, "", 40), source: str(raw.source, "", 500), ingredients: [], steps: [] };
+  const seen = new Set();
+  const uid = (base, p) => { const id = String(base ?? "").replace(/[^\w-]/g, "").slice(0, 24) || p; let k = id, n = 2; while (seen.has(k)) k = id + "_" + n++; seen.add(k); return k; };
+  const ingMap = new Map(), stepMap = new Map();
+  (Array.isArray(raw.ingredients) ? raw.ingredients : []).forEach((i, ix) => {
+    if (typeof i === "string") i = { item: i };
+    if (!i || typeof i !== "object") return;
+    const id = uid(i.id, "i" + (ix + 1)); ingMap.set(String(i.id ?? id), id);
+    r.ingredients.push({ id, qty: num(i.qty), unit: str(i.unit, "", 16), item: str(i.item || i.name, "ingredient", 120), note: str(i.note, "", 120) });
+  });
+  const rawSteps = (Array.isArray(raw.steps) ? raw.steps : []).map(s => typeof s === "string" ? { instruction: s } : s).filter(s => s && typeof s === "object");
+  const ids = rawSteps.map((s, ix) => { const id = uid(s.id, "s" + (ix + 1)); stepMap.set(String(s.id ?? id), id); return id; });
+  rawSteps.forEach((s, ix) => {
+    const id = ids[ix];
+    const instruction = str(s.instruction || s.text, "", 1000);
+    const uses = [...new Set((Array.isArray(s.uses) ? s.uses : []).map(u => String(typeof u === "object" && u ? (u.id ?? u.ref ?? "") : u)).map(u => ingMap.get(u) ?? stepMap.get(u)).filter(u => u && u !== id))];
+    const mins = Math.max(1, Math.min(4320, Math.round(num(s.mins ?? s.minutes ?? s.duration?.maxMinutes) || 5)));
+    r.steps.push({ id, label: str(s.label, instruction.split(/[,.;]/)[0].split(/\s+/).slice(0, 3).join(" ") || "Step " + (ix + 1), 40), instruction, uses, mins, attention: s.attention === "passive" ? "passive" : "active", day: Math.max(-7, Math.min(0, Math.round(num(s.day) || 0))), oven: s.oven ? str(s.oven, "", 24) : null });
+  });
+  // Drop step references that would form a cycle.
+  const byId = new Map(r.steps.map(s => [s.id, s])), state = new Map();
+  const dfs = s => { state.set(s.id, 1); s.uses = s.uses.filter(u => { const t = byId.get(u); if (!t) return true; if (state.get(u) === 1) return false; if (!state.get(u)) dfs(t); return true; }); state.set(s.id, 2); };
+  r.steps.forEach(s => { if (!state.get(s.id)) dfs(s); });
+  return r;
+}
+
+const UNITS = "kg|g|mg|ml|l|litres?|tbsp|tbs|tsp|cups?|oz|lb|lbs|cloves?|rashers?|sprigs?|pinch|handful|bunch|tins?|cans?|slices?|sticks?|pieces?";
+function quickParse(text) {
+  text = text.trim();
+  if (/^[[{]/.test(text)) {
+    try {
+      const j = JSON.parse(text);
+      const list = Array.isArray(j) ? j : Array.isArray(j.recipes) ? j.recipes : [j];
+      const out = list.filter(x => x && (x.steps || x.ingredients)).map(normalizeRecipe);
+      if (out.length) return out;
+    } catch {}
+  }
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const title = (lines.shift() || "Untitled recipe").slice(0, 100);
+  let mode = null; const ingL = [], stepL = [], meta = [];
+  for (const l of lines) {
+    if (/^ingredients?\b:?$/i.test(l) || /^ingredients\b/i.test(l) && l.length < 30) { mode = "i"; continue; }
+    if (/^(method|directions|instructions|steps|preparation)\b/i.test(l) && l.length < 30) { mode = "m"; continue; }
+    if (mode === "i") ingL.push(l); else if (mode === "m") stepL.push(l); else meta.push(l);
+  }
+  if (!ingL.length && !stepL.length) meta.forEach(l => (/^[\d½¼¾⅓⅔]/.test(l) && l.length < 90 ? ingL : l.length > 30 ? stepL : []).push(l));
+  const re = new RegExp(`^([\\d½¼¾⅓⅔⅛.\\/\\s-]*\\d[\\d½¼¾⅓⅔⅛.\\/]*|[½¼¾⅓⅔⅛])?\\s*(${UNITS})?\\.?\\s+(?:of\\s+)?(.+)$`, "i");
+  const ingredients = ingL.map((l, ix) => {
+    l = l.replace(/^[-•*▢□]\s*/, "");
+    const m = re.exec(l) || [];
+    let item = (m[3] || l).trim(), note = "";
+    const c = item.indexOf(","); if (c > 0) { note = item.slice(c + 1).trim(); item = item.slice(0, c).trim(); }
+    return { id: "i" + (ix + 1), qty: num((m[1] || "").replace(/-.*/, "")), unit: m[2] || "", item, note };
+  });
+  const used = new Set();
+  const steps = stepL.map(l => l.replace(/^(step\s*)?\d+[.):]?\s*/i, "")).filter(l => l.length > 3).map((l, ix, arr) => {
+    const low = l.toLowerCase();
+    let mins = 0;
+    for (const m of low.matchAll(/(\d+(?:\.\d+)?)(?:\s*(?:-|–|to)\s*(\d+(?:\.\d+)?))?\s*(hours?|hrs?|h\b|minutes?|mins?\b)/g)) { const v = parseFloat(m[2] || m[1]) * (/^h/.test(m[3]) ? 60 : 1); mins = Math.max(mins, v); }
+    const passive = mins >= 10 && /(roast|bake|simmer|rest|chill|marinat|leave|refrigerat|cool|soak|boil|braise|steam)/.test(low);
+    const uses = ingredients.filter(i => { if (used.has(i.id)) return false; const w = normName(i.item).split(" ").filter(x => x.length > 2).pop(); return w && low.includes(w); }).map(i => i.id);
+    uses.forEach(u => used.add(u));
+    if (ix > 0) uses.unshift("s" + ix);
+    const oven = (l.match(/(\d{3})\s*°?\s*C(\s*\(?fan\)?)?/i) || [])[0] || (l.match(/gas(?: mark)?\s*\d/i) || [])[0] || null;
+    return { id: "s" + (ix + 1), label: l.split(/[,.;]/)[0].split(/\s+/).slice(0, 3).join(" "), instruction: l, uses, mins: mins || (passive ? 20 : 10), attention: passive ? "passive" : "active", day: 0, oven: oven ? oven.replace(/\s+/g, "") : null, _last: ix === arr.length - 1 };
+  });
+  const left = ingredients.filter(i => !used.has(i.id)).map(i => i.id);
+  if (steps.length && left.length) steps[0].uses.push(...left);
+  steps.forEach(s => delete s._last);
+  const src = (text.match(/https:\/\/\S+/) || [""])[0];
+  return [normalizeRecipe({ title, servings: (meta.find(l => /serves|servings|makes/i.test(l)) || "").slice(0, 40), source: src, ingredients, steps })];
+}
+
+const PROMPT = `Convert the recipe text below into JSON for a cooking timeline app that lays recipes out as "tabular recipes": ingredients down the left, each step a cell spanning the ingredients and earlier steps it combines.
+
+Reply with only JSON of this shape:
+{"recipes":[{"title":"Roast potatoes","servings":"Serves 6","source":"the recipe URL if one appears in the text, else empty","ingredients":[{"id":"i1","qty":1.5,"unit":"kg","item":"Maris Piper potatoes","note":"peeled"}],"steps":[{"id":"s1","label":"Parboil","instruction":"Boil in salted water for 8-10 minutes until the edges soften.","uses":["i1"],"mins":10,"attention":"passive","day":0,"oven":null}]}]}
+
+Rules:
+- If the text holds several recipes, return each one separately.
+- "uses" lists what a step combines: ingredient ids, and the ids of earlier steps whose result it takes. Every ingredient appears in the "uses" of exactly one step. If an ingredient is divided between steps, split it into separate ingredient entries with their own quantities.
+- The steps form a tree that ends in one final step producing the finished dish. Every other step is used by exactly one later step. Keep independent preparations (a glaze, a sauce, a crumb topping) as separate branches that join later, not one long chain.
+- Leave out steps that only preheat the oven, line tins or gather equipment. Put the oven temperature on each step that happens in the oven, as written, for example "190°C fan" or "Gas 5". Convert °F to °C.
+- "label" is a 1-3 word verb phrase for the table cell ("Parboil", "Rough up", "Rest under foil"). "instruction" is the full step in plain words.
+- "mins" is the step's duration in minutes: the upper end of any range, at least 1. Estimate realistic times where the recipe doesn't say.
+- "attention" is "passive" when the cook can walk away (roasting, simmering, resting, chilling, marinating, soaking) and "active" otherwise.
+- "day" is -1 for steps the recipe says can be done the day before or ahead of time, -2 for two days ahead, otherwise 0. Steps feeding a make-ahead step must be at least as early.
+- "qty" is a number (decimals for fractions) or null. Keep the recipe's own units.
+
+Recipe text:
+"""
+`;
+let pending = [], impCtl = null;
+function impStatus(msg) { $("#impStatus").textContent = msg; }
+function renderPreview() {
+  const el = $("#impPreview");
+  if (!pending.length) { el.innerHTML = ""; return; }
+  el.innerHTML = pending.map(r => `<div class="pcard"><h3>${esc(r.title)}</h3><span class="muted" style="font-size:13px">${r.ingredients.length} ingredients · ${r.steps.length} steps · ${fmtDur(r.steps.reduce((t, s) => t + s.mins, 0))} of steps${r.steps.some(s => s.day < 0) ? " · has make-ahead steps" : ""}</span><ol>${r.steps.map(s => `<li><b>${esc(s.label)}</b> · ${s.mins} m${s.attention === "passive" ? ", walk away" : ""}${s.day < 0 ? ", " + DAY_OPTS.find(d => d[0] === s.day)?.[1].toLowerCase() : ""}${s.oven ? ", " + esc(s.oven) : ""}</li>`).join("")}</ol></div>`).join("") +
+    `<div class="row"><button class="btn primary" id="impAdd">Add ${pending.length > 1 ? pending.length + " recipes" : "recipe"} to the plan</button><button class="btn ghost" id="impDiscard">Discard</button></div>`;
+}
+function addPending() {
+  const used = new Set([...S.recipes.values()].map(r => r.color));
+  pending.forEach((r, i) => {
+    let color = [0, 1, 2, 3, 4, 5, 6].find(c => !used.has(c)); if (color == null) color = (S.recipes.size + i) % 7; used.add(color);
+    const id = (r.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30) || "recipe") + "-" + Math.random().toString(36).slice(2, 6);
+    saveRecipe({ ...r, id, color, order: Date.now() + i });
+  });
+  toast(pending.length > 1 ? `Added ${pending.length} recipes` : "Added " + pending[0].title);
+  pending = []; renderPreview(); $("#impText").value = ""; impStatus(""); setTab("plan");
+}
+function sampleErr(e) {
+  return ({ not_granted: "Claude isn't allowed for this page. Use Quick parse, or allow Claude from the page's permissions.", sampling_disabled: "Claude isn't available on this account. Use Quick parse instead.", rate_limited: "Claude is busy or you've hit a usage limit. Try again in a few minutes.", invalid_json: "Claude's answer couldn't be read. Try again, or paste one recipe at a time.", prompt_too_large: "That's too much text. Paste one or two recipes at a time.", refused: "Claude couldn't convert that text. Check it's a recipe.", session_expired: "Sign in to Claude again, then retry.", cancelled: "Stopped." })[e?.code] || "Something went wrong talking to Claude. Try again.";
+}
+async function convertWithClaude() {
+  const text = $("#impText").value.trim();
+  if (!text) { impStatus("Paste a recipe first."); return; }
+  let sample = null;
+  try { sample = window.claude?.use ? await window.claude.use("sample") : null; } catch {}
+  if (!sample) { impStatus("Claude isn't available here. Use Quick parse instead."); return; }
+  impCtl = new AbortController();
+  $("#impClaude").disabled = true; $("#impStop").hidden = false;
+  impStatus("Reading the recipe… this usually takes 20 to 60 seconds.");
+  try {
+    const out = await sample.json(PROMPT + text.slice(0, 80000) + '\n"""', { signal: impCtl.signal });
+    const list = Array.isArray(out) ? out : Array.isArray(out?.recipes) ? out.recipes : [out];
+    pending = list.map(normalizeRecipe).filter(r => r.steps.length || r.ingredients.length);
+    impStatus(pending.length ? "Check the steps below, then add them to the plan." : "No recipe found in that text.");
+    renderPreview();
+  } catch (e) { impStatus(sampleErr(e)); }
+  finally { $("#impClaude").disabled = false; $("#impStop").hidden = true; }
+}
+
+const BOOKMARKLET = String.raw`javascript:(()=>{let r;const f=x=>{if(!x||typeof x!=='object')return;if(Array.isArray(x))return x.forEach(f);if([].concat(x['@type']).includes('Recipe'))r=r||x;if(x['@graph'])f(x['@graph'])};document.querySelectorAll('script[type="application/ld+json"]').forEach(s=>{try{f(JSON.parse(s.textContent))}catch(e){}});const tx=h=>String(h==null?'':h).replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&quot;/g,'"').replace(/&#0*39;|&apos;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&#(\d+);/g,(m,n)=>String.fromCharCode(n)).replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();let t;if(r){const st=i=>typeof i=='string'?[i]:i.itemListElement?i.itemListElement.flatMap(st):[i.text||i.name||''];t=[tx(r.name||document.title),location.href,'Serves: '+tx([].concat(r.recipeYield||'')[0]),'','Ingredients',...[].concat(r.recipeIngredient||[]).map(tx),'','Method',...[].concat(r.recipeInstructions||[]).flatMap(st).map(tx)].join('\n')}else{t=document.title+'\n'+location.href+'\n\n'+(document.querySelector('article,main')||document.body).innerText}const o=document.createElement('div');o.style.cssText='position:fixed;inset:5vh 5vw;z-index:2147483647;background:#fff;color:#111;border:2px solid #111;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;font:15px system-ui,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.4)';const h=document.createElement('b');h.textContent=r?'Recipe found. Copy it, then paste it into Christmas Cook Sheet.':'No structured recipe on this page, so this is the page text. Copy it, then paste it into Christmas Cook Sheet.';const a=document.createElement('textarea');a.value=t;a.style.cssText='flex:1;font:13px ui-monospace,monospace;color:#111;background:#fff;border:1px solid #999;padding:8px';const b=document.createElement('button');b.textContent='Copy recipe';const c=document.createElement('button');c.textContent='Close';[b,c].forEach(x=>x.style.cssText='padding:8px 14px;font:600 15px system-ui,sans-serif;cursor:pointer;color:#111;background:#eee;border:1px solid #111;border-radius:6px');const w=document.createElement('div');w.style.cssText='display:flex;gap:8px';w.append(b,c);o.append(h,a,w);document.body.append(o);a.focus();a.select();b.onclick=()=>{a.focus();a.select();const ok=()=>{b.textContent='Copied';setTimeout(()=>o.remove(),900)};const fb=()=>{try{if(document.execCommand('copy'))return ok()}catch(e){}b.textContent='Press Ctrl+C or Cmd+C'};navigator.clipboard?navigator.clipboard.writeText(t).then(ok,fb):fb()};c.onclick=()=>o.remove()})()`;
+
+/* ---------- timer, sound, speech ---------- */
+let actx = null, wakeLock = null;
+function unlockAudio() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume(); } catch {} }
+function chime(high) {
+  if (!actx) return;
+  const t = actx.currentTime;
+  (high ? [[1046.5, 0], [1568, .16]] : [[784, 0], [1174.7, .18]]).forEach(([f, d]) => {
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = "sine"; o.frequency.value = f;
+    g.gain.setValueAtTime(.0001, t + d); g.gain.exponentialRampToValueAtTime(.22, t + d + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d + 1.3);
+    o.connect(g).connect(actx.destination); o.start(t + d); o.stop(t + d + 1.4);
+  });
+}
+async function keepAwake() { try { if (!wakeLock && navigator.wakeLock) { wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener?.("release", () => { wakeLock = null; }); } } catch {} }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && S.timer.running) keepAwake(); });
+function say(text) { if (!tts || !ui.speak) return; tts.speak(text.slice(0, 1900)).catch(() => {}); }
+function announce(n, done) {
+  chime(done);
+  const msg = done ? `${n.r.title}: ${n.s.label} is done` : `Now: ${n.r.title} · ${n.s.label} (${fmtDur(n.dur / MIN)})`;
+  toast(msg, 6000);
+  say(done ? `${n.r.title}. ${n.s.label} is done.` : `${n.r.title}. ${n.s.label}. ${n.s.instruction || ""}`);
+}
+function startAt(t) { unlockAudio(); keepAwake(); saveTimer({ running: true, planAt: t, wallAt: Date.now() }); lastPN = t - 1500; ui.lastUserScroll = 0; requestAnimationFrame(() => PLAN && !PLAN.empty && followScroll(PLAN.x(t), true)); }
+function onTimerChange() { renderControls(); tick(); }
+
+// The sheet switches to the timer's day when the timer crosses into it, or is started on it; tabs stay free otherwise.
+let timerDay = null;
+function tick() {
+  const pn = planNow(), dk = pn == null ? null : dayKey(pn);
+  if (dk !== timerDay && PLAN && !PLAN.empty) {
+    timerDay = dk;
+    if (dk != null && PLAN?.dayStarts?.some(d => d.key === dk) && dk !== ui.day) showDay(dk); else renderDayTabs();
+  }
+  updateTimeline(true);
+  renderNowDyn();
+  if (S.timer.running && pn != null && PLAN && !PLAN.empty) {
+    if (lastPN != null && pn > lastPN && pn - lastPN < 3 * MIN) {
+      for (const n of PLAN.all) {
+        if (lastPN < n.start && n.start <= pn) announce(n, false);
+        else if (!n.active && lastPN < n.end && n.end <= pn) announce(n, true);
+      }
+    }
+    lastPN = pn;
+  } else lastPN = pn;
+}
+
+let toastT = null;
+function toast(msg, ms = 3500) { const el = $("#toast"); el.textContent = msg; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, ms); }
+async function copyText(text, label) {
+  try { await navigator.clipboard.writeText(text); toast(label + " copied"); }
+  catch { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); toast(label + " copied"); } catch { toast("Select the text and copy it manually"); } ta.remove(); }
+}
+
+/* ---------- ask Claude: short-lived chat about the cook ---------- */
+// Each question carries a fresh snapshot of the plan, so answers follow the timer. Chats live only in memory.
+const ASK_PROMPT = `You're the calm, experienced cook standing beside someone who is in the middle of cooking a big meal. They ask quick questions from the kitchen and glance at your answer between jobs.
+
+How to answer:
+- Lead with the answer in the first sentence. Then at most 3 or 4 short sentences or short lines. Plain text only: no headings, bold, tables or preamble.
+- Use clock times from the plan when timing matters, for example "start the gravy at 13:20 instead of 13:00".
+- Be accurate about food safety (raw meat juices, reheating, resting, keeping food warm, leftovers). Say plainly when something isn't safe and what to do instead.
+- When they're running late or early, say what to do in the kitchen and what to change on this page, and point out knock-on effects on other dishes, the oven and serving time. Keep the serving time unless that's unrealistic.
+- If the plan doesn't tell you something you need, make a sensible assumption and state it in a few words rather than asking.
+
+How their planning page works:
+- Every dish is timed backwards from the serving time, as late as possible. Hands-on steps need a cook; walk-away steps don't.
+- "−5 m" moves the cooking timer back 5 minutes, which delays everything still to come, serving included, by 5 minutes. "+5 m" moves it on 5 minutes.
+- Tapping a step opens its details, where its minutes, hands-on or walk-away, and day can be changed. The plan then reschedules around the fixed serving time, so making a step longer moves the steps before it earlier.
+- The serving time can be changed at the top of the page.
+
+Their plan right now:
+`;
+const ASK_CHIPS = ["I'm running 20 minutes late. How do I adjust the plan?", "What should I be doing right now?", "What can I do ahead to free up the oven?"];
+const ask = { sample: null, dict: null, turns: [], ctl: null, base: "" };
+
+function planBrief() {
+  const P = PLAN, pn = planNow(), now = Date.now(), L = [`Real clock: ${dayName(now)} ${fmtT(now)}.`];
+  if (!P || P.empty) { L.push("No recipes have been added yet."); return L.join("\n"); }
+  L.push(`Serving ${dayName(P.serve)} at ${fmtT(P.serve)}. ${S.settings.cooks || 2} cooks, ${P.shelves} oven shelves.`);
+  if (pn == null) L.push("The cooking timer hasn't been started, so they may be planning rather than cooking.");
+  else L.push(`Cooking timer: ${dayName(pn)} ${fmtT(pn)} on the plan, ${S.timer.running ? "running" : "paused"}.` + (S.timer.running && pn < P.serve ? ` At this pace dinner is on the table at about ${fmtT(now + P.serve - pn)} real time.` : ""));
+  const status = n => pn == null ? "" : pn >= n.end ? " [done]" : pn >= n.start ? ` [IN PROGRESS, ${fmtDur((n.end - pn) / MIN)} left]` : "";
+  L.push("", "Schedule in plan time:");
+  for (const n of [...P.all].sort((a, b) => a.start - b.start || a.end - b.end)) {
+    const ing = new Map((n.r.ingredients || []).map(i => [i.id, i])), st = new Map((n.r.steps || []).map(s => [s.id, s]));
+    const uses = (n.s.uses || []).map(u => ing.has(u) ? ingText(ing.get(u)) : st.has(u) ? "result of " + st.get(u).label : null).filter(Boolean);
+    L.push(`- ${dayName(n.start)} ${fmtT(n.start)}-${fmtT(n.end)} ${n.r.title}: ${n.s.label} (${fmtDur(n.dur / MIN)}, ${n.active ? "hands-on" : "walk away"}${n.s.oven ? ", oven " + n.s.oven : ""})${status(n)}` + (n.s.instruction ? `\n  ${n.s.instruction}` : "") + (uses.length ? `\n  Uses: ${uses.join("; ")}` : ""));
+  }
+  P.clashes.forEach(w => L.push(`Oven clash ${fmtT(w.from)}-${fmtT(w.to)}: ${[...new Set([...w.nodes].map(n => n.r.title + " " + n.s.oven))].join(", ")}`));
+  P.full.forEach(n => L.push(`Oven full ${fmtT(n.start)}-${fmtT(n.end)}: no free shelf for ${n.r.title} (${n.s.label})`));
+  return L.join("\n");
+}
+const askClean = t => String(t || "").replace(/\*\*(.+?)\*\*/g, "$1").replace(/^#+\s*/gm, "");
+function askErr(e) {
+  return ({ cancelled: "Stopped.", not_granted: "Claude isn't allowed for this page. You can allow it from the page's Permissions menu.", sampling_disabled: "Claude isn't available on this account.", rate_limited: "Claude is busy or you've hit a usage limit. Try again in a minute.", prompt_too_large: "That's too much for one question. Start a new chat and try again.", refused: "Claude couldn't answer that one.", session_expired: "Sign in to Claude again, then retry." })[e?.code] || "Something went wrong talking to Claude. Try again.";
+}
+function askScroll(force) { const th = $("#askThread"); if (force || th.scrollHeight - th.scrollTop - th.clientHeight < 80) th.scrollTop = th.scrollHeight; }
+function askBubble(cls, text) { const d = document.createElement("div"); d.className = "amsg " + cls; d.textContent = text; $("#askThread").append(d); askScroll(true); return d; }
+function askReset() {
+  ask.ctl?.abort(); ask.turns = [];
+  const th = $("#askThread"); th.textContent = "";
+  const box = document.createElement("div"); box.className = "askempty";
+  box.innerHTML = `<p>Quick questions while you cook. Claude sees your plan and where the timer is. Chats aren't saved.</p><div class="askchips">${ASK_CHIPS.map(c => `<button type="button" data-ask="${esc(c)}">${esc(c)}</button>`).join("")}</div>`;
+  th.append(box);
+}
+function askGrow() { const t = $("#askInput"); t.style.height = "auto"; t.style.height = Math.min(120, Math.max(42, t.scrollHeight + 2)) + "px"; }
+function askBusy(b) { const s = $("#askSend"); s.textContent = b ? "Stop" : "Send"; s.classList.toggle("primary", !b); }
+function askOpen(open) {
+  $("#askPanel").hidden = !open;
+  $("#askFab").setAttribute("aria-expanded", String(open));
+  $("#askFabLbl").textContent = open ? "Close" : "Ask Claude";
+  if (open && matchMedia("(pointer: fine)").matches) $("#askInput").focus();
+}
+async function askSend(q) {
+  if (ask.ctl) { ask.ctl.abort(); return; }
+  if (ask.dict?.active()) await ask.dict.stop().catch(() => {});
+  q = String(q ?? $("#askInput").value).trim();
+  if (!q) return;
+  $("#askInput").value = ""; ask.base = ""; askGrow();
+  $("#askThread .askempty")?.remove();
+  askBubble("me", q);
+  const out = askBubble("ai pending", "Thinking…");
+  // Earlier turns go in as plain text; only the newest question carries the instructions and the current plan.
+  const input = [...ask.turns.slice(-12), { role: "user", content: ASK_PROMPT + planBrief() + "\n\nTheir question: " + q }];
+  ask.ctl = new AbortController(); askBusy(true);
+  try {
+    const r = await ask.sample(input, { cache: false, signal: ask.ctl.signal, onText: ({ text }) => { out.textContent = askClean(text); out.classList.remove("pending"); askScroll(); } });
+    const text = askClean(r.text);
+    out.textContent = text; out.classList.remove("pending");
+    ask.turns.push({ role: "user", content: q }, { role: "assistant", content: text });
+    if (tts) { const b = document.createElement("button"); b.type = "button"; b.className = "asksay"; b.textContent = "Read aloud"; b.addEventListener("click", () => tts.speak(text.slice(0, 1900)).catch(() => {})); out.append(b); }
+    askScroll();
+  } catch (e) {
+    const part = askClean(e?.text);
+    if (part) { out.textContent = part; out.classList.remove("pending"); ask.turns.push({ role: "user", content: q }, { role: "assistant", content: part }); }
+    else out.remove();
+    askBubble("err", askErr(e));
+  } finally { ask.ctl = null; askBusy(false); }
+}
+function askDictation(d) {
+  const mic = $("#askMic"), inp = $("#askInput");
+  ask.dict = d; mic.hidden = false;
+  d.onPartial(({ text }) => { inp.value = ask.base + (text ? (ask.base ? " " : "") + text.trim() : ""); askGrow(); });
+  d.onFinal(({ text }) => { ask.base = ask.base ? ask.base + text : text.trimStart(); inp.value = ask.base; askGrow(); });
+  d.onState(({ state, reason }) => {
+    mic.setAttribute("aria-pressed", String(state !== "idle"));
+    if (state !== "idle") return;
+    if (reason === "not_granted" || reason === "unavailable") mic.hidden = true;
+    else if (reason === "rate_limited" || reason === "upstream_error") toast("Couldn't hear that. Try again, or type it.");
+  });
+  mic.addEventListener("click", () => {
+    if (d.active()) { d.stop().catch(() => {}); return; }
+    ask.base = inp.value.trim();
+    d.start().catch(e => { if (e?.code === "not_granted" || e?.code === "unavailable") mic.hidden = true; });
+  });
+}
+$("#askFab").addEventListener("click", () => askOpen($("#askPanel").hidden));
+$("#askClose").addEventListener("click", () => { askOpen(false); $("#askFab").focus(); });
+$("#askNew").addEventListener("click", () => { askReset(); $("#askInput").focus(); });
+$("#askForm").addEventListener("submit", e => { e.preventDefault(); askSend(); });
+$("#askInput").addEventListener("input", askGrow);
+$("#askInput").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); askSend(); } });
+$("#askThread").addEventListener("click", e => { const c = e.target.closest("[data-ask]"); if (c) askSend(c.dataset.ask); });
+$("#askPanel").addEventListener("keydown", e => { if (e.key === "Escape") { askOpen(false); $("#askFab").focus(); } });
+askReset();
+
+/* ---------- tabs & events ---------- */
+function setTab(t) {
+  if (!["plan", "shopping", "recipes", "import"].includes(t)) t = "plan";
+  ui.tab = t;
+  document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
+  document.querySelectorAll(".tabpanel").forEach(p => { p.hidden = p.id !== "tab-" + t; });
+  if (t === "recipes") renderRecipes();
+}
+
+let stopArmed = 0;
+document.addEventListener("click", e => {
+  unlockAudio();
+  const tab = e.target.closest("[data-tab]"); if (tab) { setTab(tab.dataset.tab); return; }
+  const go = e.target.closest("[data-goto]"); if (go) { setTab(go.dataset.goto); return; }
+  const cell = e.target.closest(".cell, .oven-bar[data-key]"); if (cell) { selectStep(cell.dataset.key); return; }
+  const dt = e.target.closest("[data-day]"); if (dt) { showDay(+dt.dataset.day); return; }
+  const axis = e.target.closest("#axis");
+  if (axis && PLAN && !PLAN.empty) {
+    const x = e.clientX - $("#sheetRight").getBoundingClientRect().left;
+    saveTimer({ running: S.timer.running, planAt: PLAN.t(x), wallAt: Date.now() });
+    return;
+  }
+  const zb = e.target.closest("#zoom button"); if (zb) { ui.ppm = +zb.dataset.z; lsSet("ppm", ui.ppm); renderAll(); return; }
+  const a = e.target.closest("[data-act]");
+  if (a) {
+    const act = a.dataset.act, pn = planNow();
+    if (act === "start") startAt(+a.dataset.t);
+    else if (act === "clock") startAt(Date.now());
+    else if (act === "pause") saveTimer({ running: false, planAt: pn, wallAt: Date.now() });
+    else if (act === "resume") { keepAwake(); saveTimer({ running: true, planAt: S.timer.planAt, wallAt: Date.now() }); }
+    else if (act === "shift") saveTimer({ ...S.timer, planAt: pn + (+a.dataset.m) * MIN, wallAt: Date.now() });
+    else if (act === "next") { const nx = PLAN?.all?.filter(n => n.start > pn + 999).sort((p, q) => p.start - q.start)[0]; if (nx) { saveTimer({ ...S.timer, planAt: nx.start, wallAt: Date.now() }); lastPN = nx.start - 1500; } }
+    else if (act === "show") { if (pn != null && PLAN && !PLAN.empty) { ui.lastUserScroll = 0; followScroll(PLAN.x(pn), true); } }
+    else if (act === "stop") {
+      if (Date.now() - stopArmed < 4000) { saveTimer({ running: false, planAt: null, wallAt: null }); stopArmed = 0; }
+      else { stopArmed = Date.now(); a.textContent = "Tap again to stop"; setTimeout(() => { if (a.isConnected) a.textContent = "Stop cooking"; }, 4000); }
+    }
+    else if (act === "unselect") selectStep(null);
+    else if (act === "startHere") { const n = PLAN?.nodes.get(ui.selected); if (n) startAt(n.start); }
+    return;
+  }
+  const ra = e.target.closest("[data-ract]");
+  if (ra) {
+    const card = ra.closest(".rcard"), r = S.recipes.get(card.dataset.id); if (!r) return;
+    const act = ra.dataset.ract, box = card.querySelector(".jsonbox");
+    if (act === "color") { r.color = ((r.color | 0) + 1) % 7; card.style.setProperty("--rc", `var(--r${r.color})`); saveSoon(r); }
+    else if (act === "json") { box.hidden = !box.hidden; if (!box.hidden) box.querySelector("textarea").value = JSON.stringify({ title: r.title, servings: r.servings, source: r.source, ingredients: r.ingredients, steps: r.steps }, null, 1); }
+    else if (act === "apply") {
+      try { const n = normalizeRecipe(JSON.parse(box.querySelector("textarea").value)); saveRecipe({ ...n, id: r.id, color: r.color, order: r.order, example: r.example }); box.hidden = true; document.activeElement?.blur(); renderRecipes(); toast("Recipe updated"); }
+      catch (err) { box.querySelector(".err").textContent = "That isn't valid JSON: " + err.message; }
+    }
+    else if (act === "del") {
+      if (ra.dataset.armed) { deleteRecipe(r.id); toast("Deleted " + r.title); }
+      else { ra.dataset.armed = "1"; ra.textContent = "Confirm delete"; setTimeout(() => { if (ra.isConnected) { delete ra.dataset.armed; ra.textContent = "Delete"; } }, 4000); }
+    }
+    return;
+  }
+  if (e.target.id === "impAdd") addPending();
+  if (e.target.id === "impDiscard") { pending = []; renderPreview(); impStatus(""); }
+});
+
+document.addEventListener("keydown", e => { if (e.key === "Escape" && ui.selected && !e.target.closest("input, select, textarea")) selectStep(null); });
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.id === "setServe" && parseLocal(t.value)) saveSettings({ serveAt: t.value });
+  else if (t.id === "setPrep" && /^\d{2}:\d{2}$/.test(t.value)) saveSettings({ prepBy: t.value });
+  else if (t.id === "setCooks") saveSettings({ cooks: +t.value });
+  else if (t.id === "setShelves") saveSettings({ shelves: +t.value });
+  else if (t.id === "speakToggle") { ui.speak = t.checked; lsSet("speak", ui.speak); if (ui.speak) say("I'll read each step aloud as it starts."); }
+  else if (t.id === "dMins") { const v = Math.max(1, Math.min(4320, Math.round(+t.value || 1))); editStep("mins", v); }
+  else if (t.id === "dAtt") editStep("attention", t.value);
+  else if (t.id === "dDay") editStep("day", +t.value);
+  else if (t.dataset.shop) { const got = lsGet("got", {}); if (t.checked) got[t.dataset.shop] = 1; else delete got[t.dataset.shop]; lsSet("got", got); t.closest("li").classList.toggle("got", t.checked); }
+});
+document.addEventListener("input", e => {
+  const t = e.target, card = t.closest(".rcard"); if (!card) return;
+  const r = S.recipes.get(card.dataset.id); if (!r) return;
+  if (t.dataset.f) { r[t.dataset.f] = t.value; saveSoon(r); return; }
+  const sid = t.closest("tr")?.dataset.sid, s = r.steps?.find(x => x.id === sid); if (!s || !t.dataset.sf) return;
+  const f = t.dataset.sf;
+  if (f === "mins") { const v = Math.round(+t.value); if (!(v >= 1)) return; s.mins = Math.min(4320, v); }
+  else if (f === "day") s.day = +t.value;
+  else if (f === "oven") s.oven = t.value.trim() || null;
+  else s[f] = t.value;
+  saveSoon(r);
+});
+["wheel", "touchstart", "pointerdown"].forEach(ev => $("#sheetScroll").addEventListener(ev, () => { ui.lastUserScroll = Date.now(); }, { passive: true }));
+
+$("#impClaude").addEventListener("click", convertWithClaude);
+$("#impStop").addEventListener("click", () => impCtl?.abort());
+$("#impQuick").addEventListener("click", () => {
+  const text = $("#impText").value.trim(); if (!text) { impStatus("Paste a recipe first."); return; }
+  pending = quickParse(text); impStatus("Quick parse is rough. Check the steps, then fix timings in Recipes after adding."); renderPreview();
+});
+$("#bmCode").textContent = BOOKMARKLET;
+$("#copyBm").addEventListener("click", () => copyText(BOOKMARKLET, "Bookmarklet"));
+$("#copyShop").addEventListener("click", () => copyText(shoppingItems().map(e => "- " + [fmtQty(e.qty), e.unit, e.item].filter(Boolean).join(" ")).join("\n"), "Shopping list"));
+$("#clearShop").addEventListener("click", () => { lsSet("got", {}); renderShopping(); });
+$("#copyAll").addEventListener("click", () => copyText(JSON.stringify({ recipes: recipesSorted().map(body) }, null, 1), "All recipes"));
+$("#removeExamples").addEventListener("click", e => {
+  const b = e.currentTarget;
+  if (b.dataset.armed) { recipesSorted().filter(r => r.example).forEach(r => deleteRecipe(r.id)); delete b.dataset.armed; b.textContent = "Remove examples"; toast("Examples removed"); }
+  else { b.dataset.armed = "1"; b.textContent = "Tap again to remove examples"; setTimeout(() => { delete b.dataset.armed; b.textContent = "Remove examples"; }, 4000); }
+});
+let rz = null; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (PLAN && PLAN.LW !== leftW()) renderSheet(); }, 200); });
+
+setTab(location.hash.replace("#", "") || "plan");
+renderAll();
+setInterval(tick, 1000);
+initStore();
+(async () => { try { tts = window.claude?.use ? await window.claude.use("tts") : null; } catch { tts = null; } renderControls(); })();
+(async () => { try { ask.sample = window.claude?.use ? await window.claude.use("sample") : null; } catch { ask.sample = null; } $("#askFab").hidden = !ask.sample; })();
+(async () => { try { const d = window.claude?.use ? await window.claude.use("dictation") : null; if (d) askDictation(d); } catch {} })();
+})();
+</script>
+
+</body></html>
