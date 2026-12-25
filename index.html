@@ -129,13 +129,11 @@ details.how summary { cursor: pointer; font-weight: 700; width: max-content; }
 .axis { position: sticky; top: 0; z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); cursor: col-resize; }
 .tick { position: absolute; bottom: 5px; transform: translateX(-50%); font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
 .tick::after { content: ""; position: absolute; left: 50%; bottom: -5px; height: 4px; border-left: 1px solid var(--line); }
-.gaplabel { position: absolute; bottom: 5px; padding: 0 22px; text-align: center; font-family: var(--mono); font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nowbubble { position: absolute; bottom: 2px; transform: translateX(-50%); background: var(--accent); color: var(--accent-fg); font-family: var(--mono); font-size: 12px; font-weight: 600; padding: 1px 6px; border-radius: 4px; z-index: 2; pointer-events: none; }
 .band { position: absolute; left: 0; right: 0; z-index: 0; }
 .band.ghead { border-top: 1px solid var(--line); background: color-mix(in oklab, var(--rc) 5%, var(--surface)); }
 .band.lane { background: var(--surface-2); }
 .band.lane.over { background: color-mix(in oklab, var(--accent) 10%, var(--surface-2)); }
-.gap { position: absolute; z-index: 0; background: color-mix(in oklab, var(--surface-2) 70%, transparent); border-inline: 1px dashed var(--line); }
 .cell { position: absolute; z-index: 1; border: 0; border-radius: 6px; padding: 2px 7px; display: flex; flex-wrap: wrap; align-content: center; column-gap: 7px; overflow: hidden; text-align: left; cursor: pointer; line-height: 1.2; color: var(--fg); background: color-mix(in oklab, var(--rc) var(--mix), var(--surface)); }
 .cell.d1 { --mix: 16%; } .cell.d2 { --mix: 32%; } .cell.d3 { --mix: 58%; color: var(--on-strong); } .cell.d4 { --mix: 86%; color: var(--on-strong); }
 .cell.passive { background-image: repeating-linear-gradient(135deg, transparent 0 10px, color-mix(in oklab, var(--surface) 20%, transparent) 10px 12px); }
@@ -213,6 +211,7 @@ details.how summary { cursor: pointer; font-weight: 700; width: max-content; }
 .stepsTable th { text-align: left; font-weight: 700; color: var(--muted); padding: 3px 4px; font-size: 12px; }
 .stepsTable td { padding: 3px 4px; vertical-align: top; }
 .stepsTable td.ins { color: var(--muted); font-size: 12px; max-width: 320px; }
+.stepsTable .btn { padding: 3px 8px; font-size: 12px; }
 .stepsTable input.s-label { width: 190px; } .stepsTable input.s-mins { width: 62px; } .stepsTable input.s-oven { width: 92px; }
 .jsonbox { display: grid; gap: 8px; }
 .jsonbox textarea { width: 100%; min-height: 260px; font-family: var(--mono); font-size: 12px; }
@@ -336,10 +335,9 @@ details.help p, details.help ol { font-size: 14px; max-width: 72ch; }
           <span><i style="background:color-mix(in oklab, var(--r0) 32%, var(--surface))"></i>Hands-on</span>
           <span><i style="background:color-mix(in oklab, var(--r0) 32%, var(--surface));background-image:repeating-linear-gradient(135deg, transparent 0 4px, color-mix(in oklab, var(--surface) 45%, transparent) 4px 6px)"></i>Walk away</span>
           <span class="hint">Darker is closer to the finished dish</span>
-          <span class="hint">Dashed bands are skipped time</span>
           <span class="hint">Tap a step for details</span>
         </div>
-        <span class="seg" id="zoom" title="Zoom the timeline"><button data-z="2">S</button><button data-z="3">M</button><button data-z="5">L</button></span>
+        <span class="seg" id="zoom" title="Zoom the timeline"><button data-z="3">S</button><button data-z="6">M</button><button data-z="12">L</button></span>
       </div>
       <div id="sheetScroll"><div class="empty">Loading your recipes…</div></div>
       <ul class="warnings" id="warnings"></ul>
@@ -355,7 +353,7 @@ details.help p, details.help ol { font-size: 14px; max-width: 72ch; }
 
   <section id="tab-recipes" class="tabpanel panel" hidden>
     <header><h2>Recipes</h2><button class="btn" id="copyAll">Copy all as JSON</button><button class="btn ghost" id="removeExamples" hidden>Remove examples</button><button class="btn primary" data-goto="import">Import a recipe</button></header>
-    <p class="muted" style="margin:0">Change a step's minutes, whether you can walk away, or which day it happens. The plan reschedules straight away. Use Edit JSON to change which ingredients a step combines.</p>
+    <p class="muted" style="margin:0">Change a step's minutes, whether you can walk away, or which day it happens, or remove it. The plan reschedules straight away. Use Edit JSON to change which ingredients a step combines.</p>
     <div id="recipesList" style="display:grid;gap:14px"></div>
   </section>
 
@@ -396,7 +394,7 @@ details.help p, details.help ol { font-size: 14px; max-width: 72ch; }
 (() => {
 "use strict";
 const MIN = 60000;
-const AXIS_H = 28, ROW_H = matchMedia("(pointer: coarse)").matches ? 30 : 26, GROUP_H = 30, LANE_H = 24, PAD = 20, GAPW = 110, MINW = 132, COMPRESS = 50, SERVEW = 100;
+const AXIS_H = 28, ROW_H = matchMedia("(pointer: coarse)").matches ? 30 : 26, GROUP_H = 30, LANE_H = 24, PAD = 20, SERVEW = 100;
 const DEFAULTS = { title: "Christmas dinner", serveAt: "2026-12-25T14:00", prepBy: "20:00", cooks: 2, shelves: 3 };
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -406,7 +404,7 @@ function lsGet(k, d) { try { const v = localStorage.getItem("ccs:" + k); return 
 function lsSet(k, v) { try { localStorage.setItem("ccs:" + k, JSON.stringify(v)); } catch {} }
 
 const S = { recipes: new Map(), settings: { ...DEFAULTS }, timer: { running: false, planAt: null, wallAt: null }, loaded: false, mode: "loading" };
-const ui = { tab: "plan", day: null, ppm: lsGet("ppm", 3), selected: null, speak: lsGet("speak", false), lastUserScroll: 0 };
+const ui = { tab: "plan", day: null, ppm: lsGet("zoom", 6), selected: null, speak: lsGet("speak", false), lastUserScroll: 0 };
 let PLAN = null, db = null, tts = null, lastPN = null;
 
 /* ---------- time helpers ---------- */
@@ -596,47 +594,17 @@ function buildPlan() {
     return { r, rows: idx.map(i => rows[i]), spans: new Map(shown.map(n => [n.s.id, span(n).map(i => rank.get(i))])), nodes: shown, maxDepth: Math.max(1, ...gn.map(n => n.depth)) };
   }).filter(g => g.rows.length);
 
-  // Piecewise time axis: linear where something is happening, long idle stretches squeezed, short steps widened to stay readable.
+  // Linear time axis: a minute is the same width everywhere, so step lengths compare at a glance.
   const ppm = ui.ppm;
-  const evs = [...new Set([...vis.flatMap(n => [n.start, n.end]), ...(isServeDay ? [serve] : [])])].sort((a, b) => a - b);
-  const segs = [];
-  for (let i = 0; i < evs.length - 1; i++) {
-    const a = evs[i], b = evs[i + 1], mins = (b - a) / MIN;
-    const busy = vis.some(n => n.active && n.start < b && n.end > a);
-    const comp = !busy && mins > COMPRESS;
-    segs.push({ a, b, w: comp ? GAPW : mins * ppm, comp });
-  }
-  [...vis].sort((p, q) => p.dur - q.dur).forEach(n => {
-    const idx = []; segs.forEach((s, i) => { if (s.a >= n.start && s.b <= n.end) idx.push(i); });
-    const w = idx.reduce((t, i) => t + segs[i].w, 0);
-    if (idx.length && w < MINW) { const add = (MINW - w) / idx.length; idx.forEach(i => { segs[i].w += add; }); }
-  });
-  let x = PAD; segs.forEach(s => { s.x0 = x; x += s.w; s.x1 = x; });
-  const t0 = evs[0], tEnd = evs[evs.length - 1], xEnd = x;
+  const evs = [...vis.flatMap(n => [n.start, n.end]), ...(isServeDay ? [serve] : [])];
+  const t0 = Math.min(...evs), tEnd = Math.max(...evs), xEnd = PAD + (tEnd - t0) / MIN * ppm;
   const W = xEnd + (isServeDay ? SERVEW + 24 : PAD);
-  const xOf = t => {
-    if (t <= t0) return Math.max(0, PAD - (t0 - t) / MIN * ppm);
-    if (t >= tEnd) return Math.min(W, xEnd + (t - tEnd) / MIN * ppm);
-    let lo = 0, hi = segs.length - 1;
-    while (lo < hi) { const mid = (lo + hi) >> 1; if (segs[mid].b < t) lo = mid + 1; else hi = mid; }
-    const s = segs[lo]; return s.x0 + (t - s.a) / (s.b - s.a) * s.w;
-  };
-  const tOf = px => {
-    if (px <= PAD) return t0 - (PAD - px) / ppm * MIN;
-    if (px >= xEnd) return tEnd + (px - xEnd) / ppm * MIN;
-    const s = segs.find(s => px <= s.x1) || segs[segs.length - 1];
-    return s.a + (px - s.x0) / s.w * (s.b - s.a);
-  };
+  const xOf = t => Math.max(0, Math.min(W, PAD + (t - t0) / MIN * ppm));
+  const tOf = px => t0 + (px - PAD) / ppm * MIN;
 
-  const ticks = []; let lastX = -1e9, prevComp = true;
-  const stepM = (ppm >= 5 ? 15 : 30) * MIN;
-  for (const s of segs) {
-    if (s.comp) { prevComp = true; lastX = Math.max(lastX, s.x1 - 28); continue; }
-    if (prevComp) { const px = s.x0; if (px - lastX >= 46) { ticks.push({ x: px, label: fmtT(s.a) }); lastX = px; } }
-    prevComp = false;
-    const off = new Date(s.a).getTimezoneOffset() * MIN;
-    for (let t = Math.ceil((s.a - off) / stepM) * stepM + off; t <= s.b; t += stepM) { const px = xOf(t); if (px - lastX >= 56) { ticks.push({ x: px, label: fmtT(t) }); lastX = px; } }
-  }
+  const ticks = [{ x: PAD, label: fmtT(t0) }];
+  const stepM = (ppm >= 10 ? 10 : ppm >= 5 ? 15 : 30) * MIN, off = new Date(t0).getTimezoneOffset() * MIN;
+  for (let t = Math.ceil((t0 - off) / stepM) * stepM + off, lastX = PAD; t <= tEnd; t += stepM) { const px = xOf(t); if (px - lastX >= 56) { ticks.push({ x: px, label: fmtT(t) }); lastX = px; } }
 
   // Oven lanes are shelves; a dish that needs a shelf beyond the last one is a clash too.
   const ovenNodes = all.filter(n => n.oven).sort((a, b) => a.start - b.start), laneEnd = [], oven = [];
@@ -656,7 +624,7 @@ function buildPlan() {
   }
 
   const ovenDay = oven.filter(o => onDay(o.n));
-  return { empty: false, serve, nodes, all, dishes: recipes.length, groups, segs, x: xOf, t: tOf, W, ticks, oven, ovenDay, ovenLanes: ovenDay.length ? Math.max(shelves, ...ovenDay.map(o => o.lane + 1)) : 0, shelves, clashes: clashWins, full, dayStarts, isServeDay };
+  return { empty: false, serve, nodes, all, dishes: recipes.length, groups, x: xOf, t: tOf, W, ticks, oven, ovenDay, ovenLanes: ovenDay.length ? Math.max(shelves, ...ovenDay.map(o => o.lane + 1)) : 0, shelves, clashes: clashWins, full, dayStarts, isServeDay };
 }
 
 /* ---------- rendering ---------- */
@@ -739,10 +707,8 @@ function renderSheet() {
   const H = y + 12;
   const sx = P.x(P.serve);
   if (P.isServeDay) R.push(`<div class="serve" style="left:${sx + 8}px;top:${bodyTop + 4}px;height:${H - bodyTop - 16}px;width:${SERVEW - 20}px"><span>Serve</span><b>${fmtT(P.serve)}</b></div>`);
-  for (const s of P.segs) if (s.comp) G.push(`<div class="gap" style="left:${s.x0}px;width:${s.w}px;top:${AXIS_H}px;height:${H - AXIS_H}px"></div>`);
   const A = [];
   P.ticks.forEach(t => A.push(`<div class="tick" style="left:${t.x}px">${t.label}</div>`));
-  P.segs.forEach(s => { if (s.comp) A.push(`<div class="gaplabel" style="left:${s.x0}px;width:${s.w}px" title="Nothing happens for ${fmtDur((s.b - s.a) / MIN)}, so this stretch is squeezed">+${fmtDur((s.b - s.a) / MIN)}</div>`); });
   A.push('<div class="nowbubble" id="nowBubble" hidden></div>');
   host.innerHTML = `<div class="sheet" style="width:${LW + P.W}px;height:${H}px"><div class="left" style="width:${LW}px;height:${H}px"><div class="corner" style="height:${AXIS_H}px">Ingredients</div>${L.join("")}</div><div class="right" id="sheetRight" style="width:${P.W}px;height:${H}px"><div class="axis" id="axis" style="height:${AXIS_H}px" title="Tap to move the timer to this time">${A.join("")}</div>${G.join("")}${R.join("")}<div class="past" id="past" style="top:${AXIS_H}px;height:${H - AXIS_H}px"></div><div class="nowline" id="nowLine" style="top:${AXIS_H}px;height:${H - AXIS_H}px" hidden></div></div></div>`;
   P.H = H; P.LW = LW;
@@ -862,6 +828,7 @@ function renderDetail() {
       <label>Type <select id="dAtt"><option value="active"${n.active ? " selected" : ""}>Hands-on</option><option value="passive"${n.active ? "" : " selected"}>Walk away</option></select></label>
       <label>When <select id="dDay">${DAY_OPTS.map(([v, l]) => `<option value="${v}"${(n.s.day | 0) === v ? " selected" : ""}>${l}</option>`).join("")}</select></label>
       <button class="btn" data-act="startHere">Set timer to this step</button>
+      <button class="btn ghost" data-act="removeStep">Remove step</button>
     </div>`;
   updateDetailStatus();
 }
@@ -875,6 +842,23 @@ function editStep(field, value) {
   const n = PLAN?.nodes.get(ui.selected); if (!n) return;
   const r = S.recipes.get(n.r.id); const s = r?.steps.find(x => x.id === n.s.id); if (!s) return;
   s[field] = value; saveRecipe(r);
+}
+// A removed step hands what it combined to the step that used it, so its ingredients stay in the recipe.
+function removeStep(rid, sid) {
+  const r = S.recipes.get(rid), s = r?.steps?.find(x => x.id === sid); if (!s) return;
+  let handed = false;
+  r.steps = r.steps.filter(x => x !== s).map(x => {
+    if (!(x.uses || []).includes(sid)) return x;
+    const uses = x.uses.flatMap(u => u !== sid ? [u] : handed ? [] : (handed = true, s.uses || []));
+    return { ...x, uses: [...new Set(uses)] };
+  });
+  saveRecipe(r);
+}
+function armButton(b, armedText, text) {
+  if (b.dataset.armed) return true;
+  b.dataset.armed = "1"; b.textContent = armedText;
+  setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = text; } }, 4000);
+  return false;
 }
 
 /* ---------- shopping ---------- */
@@ -921,12 +905,13 @@ function renderRecipes() {
       <button class="btn ghost" data-ract="del">Delete</button></header>
     ${/^https:\/\//.test(r.source || "") ? `<a href="${esc(r.source)}" target="_blank" rel="noopener" style="font-size:13px">${esc(r.source)}</a>` : ""}
     <div class="rbody"><div><h4>Ingredients</h4><ul>${(r.ingredients || []).map(i => `<li>${esc(ingText(i))}</li>`).join("")}</ul></div>
-      <div class="stepsTable"><h4>Steps</h4><table><thead><tr><th>Step</th><th>Min</th><th>Type</th><th>When</th><th>Oven</th></tr></thead><tbody>
+      <div class="stepsTable"><h4>Steps</h4><table><thead><tr><th>Step</th><th>Min</th><th>Type</th><th>When</th><th>Oven</th><th></th></tr></thead><tbody>
       ${(r.steps || []).map(s => `<tr data-sid="${esc(s.id)}"><td><input class="s-label" data-sf="label" value="${esc(s.label)}" aria-label="Step label"><div class="ins" style="font-size:12px;color:var(--muted);max-width:280px">${esc(s.instruction || "")}</div></td>
         <td><input class="s-mins" type="number" min="1" data-sf="mins" value="${Math.round(+s.mins || 1)}" aria-label="Minutes"></td>
         <td><select data-sf="attention" aria-label="Type"><option value="active"${s.attention !== "passive" ? " selected" : ""}>Hands-on</option><option value="passive"${s.attention === "passive" ? " selected" : ""}>Walk away</option></select></td>
         <td><select data-sf="day" aria-label="When">${DAY_OPTS.map(([v, l]) => `<option value="${v}"${(s.day | 0) === v ? " selected" : ""}>${l}</option>`).join("")}</select></td>
-        <td><input class="s-oven" data-sf="oven" value="${esc(s.oven || "")}" placeholder="none" aria-label="Oven temperature"></td></tr>`).join("")}
+        <td><input class="s-oven" data-sf="oven" value="${esc(s.oven || "")}" placeholder="none" aria-label="Oven temperature"></td>
+        <td><button class="btn ghost" data-ract="delstep" title="Remove this step">Remove</button></td></tr>`).join("")}
       </tbody></table></div></div>
     <div class="jsonbox" hidden><textarea spellcheck="false" aria-label="Recipe JSON"></textarea><div class="row"><button class="btn primary" data-ract="apply">Apply JSON</button><button class="btn ghost" data-ract="json">Cancel</button><span class="err"></span></div></div>
   </article>`).join("");
@@ -1271,7 +1256,7 @@ document.addEventListener("click", e => {
     saveTimer({ running: S.timer.running, planAt: PLAN.t(x), wallAt: Date.now() });
     return;
   }
-  const zb = e.target.closest("#zoom button"); if (zb) { ui.ppm = +zb.dataset.z; lsSet("ppm", ui.ppm); renderAll(); return; }
+  const zb = e.target.closest("#zoom button"); if (zb) { ui.ppm = +zb.dataset.z; lsSet("zoom", ui.ppm); renderAll(); return; }
   const a = e.target.closest("[data-act]");
   if (a) {
     const act = a.dataset.act, pn = planNow();
@@ -1288,6 +1273,7 @@ document.addEventListener("click", e => {
     }
     else if (act === "unselect") selectStep(null);
     else if (act === "startHere") { const n = PLAN?.nodes.get(ui.selected); if (n) startAt(n.start); }
+    else if (act === "removeStep") { const n = PLAN?.nodes.get(ui.selected); if (n && armButton(a, "Tap again to remove", "Remove step")) { removeStep(n.r.id, n.s.id); selectStep(null); toast("Removed " + n.s.label); } }
     return;
   }
   const ra = e.target.closest("[data-ract]");
@@ -1299,6 +1285,10 @@ document.addEventListener("click", e => {
     else if (act === "apply") {
       try { const n = normalizeRecipe(JSON.parse(box.querySelector("textarea").value)); saveRecipe({ ...n, id: r.id, color: r.color, order: r.order, example: r.example }); box.hidden = true; document.activeElement?.blur(); renderRecipes(); toast("Recipe updated"); }
       catch (err) { box.querySelector(".err").textContent = "That isn't valid JSON: " + err.message; }
+    }
+    else if (act === "delstep") {
+      const s = r.steps?.find(x => x.id === ra.closest("tr")?.dataset.sid);
+      if (s && armButton(ra, "Confirm", "Remove")) { removeStep(r.id, s.id); toast("Removed " + s.label); }
     }
     else if (act === "del") {
       if (ra.dataset.armed) { deleteRecipe(r.id); toast("Deleted " + r.title); }
