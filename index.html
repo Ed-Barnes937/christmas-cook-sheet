@@ -76,7 +76,7 @@ claude-header { display: flex; align-items: center; gap: 10px 18px; flex-wrap: w
 .controls .jump { flex-basis: 100%; font-size: 13px; color: var(--muted); }
 .chk { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; font-weight: 700; cursor: pointer; }
 .nownext { display: grid; gap: 10px; min-width: 0; align-content: start; }
-.nowcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 10px; }
+.nowcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
 .ncard { border: 2px solid color-mix(in oklab, var(--rc) 70%, var(--surface)); background: color-mix(in oklab, var(--rc) 10%, var(--surface)); border-radius: 10px; padding: 10px 12px; display: grid; grid-template-rows: auto auto auto 1fr auto; gap: 4px; min-width: 0; }
 .ncard .top { display: flex; gap: 8px; align-items: baseline; }
 .ncard .rn { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -129,11 +129,13 @@ details.how summary { cursor: pointer; font-weight: 700; width: max-content; }
 .axis { position: sticky; top: 0; z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); cursor: col-resize; }
 .tick { position: absolute; bottom: 5px; transform: translateX(-50%); font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
 .tick::after { content: ""; position: absolute; left: 50%; bottom: -5px; height: 4px; border-left: 1px solid var(--line); }
+.gaplabel { position: absolute; bottom: 5px; padding: 0 22px; text-align: center; font-family: var(--mono); font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nowbubble { position: absolute; bottom: 2px; transform: translateX(-50%); background: var(--accent); color: var(--accent-fg); font-family: var(--mono); font-size: 12px; font-weight: 600; padding: 1px 6px; border-radius: 4px; z-index: 2; pointer-events: none; }
 .band { position: absolute; left: 0; right: 0; z-index: 0; }
 .band.ghead { border-top: 1px solid var(--line); background: color-mix(in oklab, var(--rc) 5%, var(--surface)); }
 .band.lane { background: var(--surface-2); }
 .band.lane.over { background: color-mix(in oklab, var(--accent) 10%, var(--surface-2)); }
+.gap { position: absolute; z-index: 0; background: color-mix(in oklab, var(--surface-2) 70%, transparent); border-inline: 1px dashed var(--line); }
 .cell { position: absolute; z-index: 1; border: 0; border-radius: 6px; padding: 2px 7px; display: flex; flex-wrap: wrap; align-content: center; column-gap: 7px; overflow: hidden; text-align: left; cursor: pointer; line-height: 1.2; color: var(--fg); background: color-mix(in oklab, var(--rc) var(--mix), var(--surface)); }
 .cell.d1 { --mix: 16%; } .cell.d2 { --mix: 32%; } .cell.d3 { --mix: 58%; color: var(--on-strong); } .cell.d4 { --mix: 86%; color: var(--on-strong); }
 .cell.passive { background-image: repeating-linear-gradient(135deg, transparent 0 10px, color-mix(in oklab, var(--surface) 20%, transparent) 10px 12px); }
@@ -211,7 +213,13 @@ details.how summary { cursor: pointer; font-weight: 700; width: max-content; }
 .stepsTable th { text-align: left; font-weight: 700; color: var(--muted); padding: 3px 4px; font-size: 12px; }
 .stepsTable td { padding: 3px 4px; vertical-align: top; }
 .stepsTable td.ins { color: var(--muted); font-size: 12px; max-width: 320px; }
-.stepsTable .btn { padding: 3px 8px; font-size: 12px; }
+.stepsTable .btn, .ingRow .btn, .btn.addIng { padding: 3px 8px; font-size: 12px; }
+.ingList { display: grid; gap: 6px; margin-bottom: 8px; }
+.ingRow { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; padding-bottom: 6px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.ingRow input.i-qty, .ingRow input.i-unit { width: 58px; }
+.ingRow input.i-item { flex: 1 1 140px; min-width: 0; }
+.ingRow input.i-note { flex: 1 1 100px; min-width: 0; }
+.ingRow select { flex: 1 1 140px; min-width: 0; max-width: 100%; }
 .stepsTable input.s-label { width: 190px; } .stepsTable input.s-mins { width: 62px; } .stepsTable input.s-oven { width: 92px; }
 .jsonbox { display: grid; gap: 8px; }
 .jsonbox textarea { width: 100%; min-height: 260px; font-family: var(--mono); font-size: 12px; }
@@ -335,8 +343,10 @@ details.help p, details.help ol { font-size: 14px; max-width: 72ch; }
           <span><i style="background:color-mix(in oklab, var(--r0) 32%, var(--surface))"></i>Hands-on</span>
           <span><i style="background:color-mix(in oklab, var(--r0) 32%, var(--surface));background-image:repeating-linear-gradient(135deg, transparent 0 4px, color-mix(in oklab, var(--surface) 45%, transparent) 4px 6px)"></i>Walk away</span>
           <span class="hint">Darker is closer to the finished dish</span>
+          <span class="hint" id="gapHint">Dashed bands are skipped time</span>
           <span class="hint">Tap a step for details</span>
         </div>
+        <span class="seg" id="axisMode" title="Linear keeps time to scale. Compact squeezes idle stretches and widens short steps."><button data-axis="linear">Linear</button><button data-axis="compact">Compact</button></span>
         <span class="seg" id="zoom" title="Zoom the timeline"><button data-z="3">S</button><button data-z="6">M</button><button data-z="12">L</button></span>
       </div>
       <div id="sheetScroll"><div class="empty">Loading your recipes…</div></div>
@@ -353,7 +363,7 @@ details.help p, details.help ol { font-size: 14px; max-width: 72ch; }
 
   <section id="tab-recipes" class="tabpanel panel" hidden>
     <header><h2>Recipes</h2><button class="btn" id="copyAll">Copy all as JSON</button><button class="btn ghost" id="removeExamples" hidden>Remove examples</button><button class="btn primary" data-goto="import">Import a recipe</button></header>
-    <p class="muted" style="margin:0">Change a step's minutes, whether you can walk away, or which day it happens, or remove it. The plan reschedules straight away. Use Edit JSON to change which ingredients a step combines.</p>
+    <p class="muted" style="margin:0">Change a step's minutes, whether you can walk away, or which day it happens, or remove it. Edit, add or remove ingredients and pick the step that uses each one. The plan reschedules straight away. Use Edit JSON for anything else.</p>
     <div id="recipesList" style="display:grid;gap:14px"></div>
   </section>
 
@@ -394,7 +404,7 @@ details.help p, details.help ol { font-size: 14px; max-width: 72ch; }
 (() => {
 "use strict";
 const MIN = 60000;
-const AXIS_H = 28, ROW_H = matchMedia("(pointer: coarse)").matches ? 30 : 26, GROUP_H = 30, LANE_H = 24, PAD = 20, SERVEW = 100;
+const AXIS_H = 28, ROW_H = matchMedia("(pointer: coarse)").matches ? 30 : 26, GROUP_H = 30, LANE_H = 24, PAD = 20, GAPW = 110, MINW = 132, COMPRESS = 50, SERVEW = 100;
 const DEFAULTS = { title: "Christmas dinner", serveAt: "2026-12-25T14:00", prepBy: "20:00", cooks: 2, shelves: 3 };
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -404,7 +414,7 @@ function lsGet(k, d) { try { const v = localStorage.getItem("ccs:" + k); return 
 function lsSet(k, v) { try { localStorage.setItem("ccs:" + k, JSON.stringify(v)); } catch {} }
 
 const S = { recipes: new Map(), settings: { ...DEFAULTS }, timer: { running: false, planAt: null, wallAt: null }, loaded: false, mode: "loading" };
-const ui = { tab: "plan", day: null, ppm: lsGet("zoom", 6), selected: null, speak: lsGet("speak", false), lastUserScroll: 0 };
+const ui = { tab: "plan", day: null, ppm: lsGet("zoom", 6), axis: lsGet("axis", "linear"), selected: null, speak: lsGet("speak", false), lastUserScroll: 0 };
 let PLAN = null, db = null, tts = null, lastPN = null;
 
 /* ---------- time helpers ---------- */
@@ -594,17 +604,49 @@ function buildPlan() {
     return { r, rows: idx.map(i => rows[i]), spans: new Map(shown.map(n => [n.s.id, span(n).map(i => rank.get(i))])), nodes: shown, maxDepth: Math.max(1, ...gn.map(n => n.depth)) };
   }).filter(g => g.rows.length);
 
-  // Linear time axis: a minute is the same width everywhere, so step lengths compare at a glance.
-  const ppm = ui.ppm;
-  const evs = [...vis.flatMap(n => [n.start, n.end]), ...(isServeDay ? [serve] : [])];
-  const t0 = Math.min(...evs), tEnd = Math.max(...evs), xEnd = PAD + (tEnd - t0) / MIN * ppm;
-  const W = xEnd + (isServeDay ? SERVEW + 24 : PAD);
-  const xOf = t => Math.max(0, Math.min(W, PAD + (t - t0) / MIN * ppm));
-  const tOf = px => t0 + (px - PAD) / ppm * MIN;
+  // Time axis as segments. Linear is one segment, so a minute is the same width everywhere and step lengths compare at a glance.
+  // Compact squeezes long stretches with nothing hands-on and widens short steps so every label stays readable.
+  const compact = ui.axis === "compact", ppm = compact ? ui.ppm / 2 : ui.ppm;
+  const evs = [...new Set([...vis.flatMap(n => [n.start, n.end]), ...(isServeDay ? [serve] : [])])].sort((a, b) => a - b);
+  const t0 = evs[0], tEnd = evs[evs.length - 1], segs = [];
+  if (compact) {
+    for (let i = 0; i < evs.length - 1; i++) {
+      const a = evs[i], b = evs[i + 1], mins = (b - a) / MIN;
+      const busy = vis.some(n => n.active && n.start < b && n.end > a);
+      const comp = !busy && mins > COMPRESS;
+      segs.push({ a, b, w: comp ? GAPW : mins * ppm, comp });
+    }
+    [...vis].sort((p, q) => p.dur - q.dur).forEach(n => {
+      const idx = []; segs.forEach((s, i) => { if (s.a >= n.start && s.b <= n.end) idx.push(i); });
+      const w = idx.reduce((t, i) => t + segs[i].w, 0);
+      if (idx.length && w < MINW) { const add = (MINW - w) / idx.length; idx.forEach(i => { segs[i].w += add; }); }
+    });
+  } else segs.push({ a: t0, b: tEnd, w: (tEnd - t0) / MIN * ppm, comp: false });
+  let x = PAD; segs.forEach(s => { s.x0 = x; x += s.w; s.x1 = x; });
+  const xEnd = x, W = xEnd + (isServeDay ? SERVEW + 24 : PAD);
+  const xOf = t => {
+    if (t <= t0) return Math.max(0, PAD - (t0 - t) / MIN * ppm);
+    if (t >= tEnd) return Math.min(W, xEnd + (t - tEnd) / MIN * ppm);
+    let lo = 0, hi = segs.length - 1;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (segs[mid].b < t) lo = mid + 1; else hi = mid; }
+    const s = segs[lo]; return s.x0 + (t - s.a) / (s.b - s.a) * s.w;
+  };
+  const tOf = px => {
+    if (px <= PAD) return t0 - (PAD - px) / ppm * MIN;
+    if (px >= xEnd) return tEnd + (px - xEnd) / ppm * MIN;
+    const s = segs.find(s => px <= s.x1) || segs[segs.length - 1];
+    return s.a + (px - s.x0) / s.w * (s.b - s.a);
+  };
 
-  const ticks = [{ x: PAD, label: fmtT(t0) }];
-  const stepM = (ppm >= 10 ? 10 : ppm >= 5 ? 15 : 30) * MIN, off = new Date(t0).getTimezoneOffset() * MIN;
-  for (let t = Math.ceil((t0 - off) / stepM) * stepM + off, lastX = PAD; t <= tEnd; t += stepM) { const px = xOf(t); if (px - lastX >= 56) { ticks.push({ x: px, label: fmtT(t) }); lastX = px; } }
+  const ticks = []; let lastX = -1e9, prevComp = true;
+  const stepM = (ppm >= 10 ? 10 : ppm >= 5 ? 15 : 30) * MIN;
+  for (const s of segs) {
+    if (s.comp) { prevComp = true; lastX = Math.max(lastX, s.x1 - 28); continue; }
+    if (prevComp) { const px = s.x0; if (px - lastX >= 46) { ticks.push({ x: px, label: fmtT(s.a) }); lastX = px; } }
+    prevComp = false;
+    const off = new Date(s.a).getTimezoneOffset() * MIN;
+    for (let t = Math.ceil((s.a - off) / stepM) * stepM + off; t <= s.b; t += stepM) { const px = xOf(t); if (px - lastX >= 56) { ticks.push({ x: px, label: fmtT(t) }); lastX = px; } }
+  }
 
   // Oven lanes are shelves; a dish that needs a shelf beyond the last one is a clash too.
   const ovenNodes = all.filter(n => n.oven).sort((a, b) => a.start - b.start), laneEnd = [], oven = [];
@@ -624,7 +666,7 @@ function buildPlan() {
   }
 
   const ovenDay = oven.filter(o => onDay(o.n));
-  return { empty: false, serve, nodes, all, dishes: recipes.length, groups, x: xOf, t: tOf, W, ticks, oven, ovenDay, ovenLanes: ovenDay.length ? Math.max(shelves, ...ovenDay.map(o => o.lane + 1)) : 0, shelves, clashes: clashWins, full, dayStarts, isServeDay };
+  return { empty: false, serve, nodes, all, dishes: recipes.length, groups, segs, x: xOf, t: tOf, W, ticks, oven, ovenDay, ovenLanes: ovenDay.length ? Math.max(shelves, ...ovenDay.map(o => o.lane + 1)) : 0, shelves, clashes: clashWins, full, dayStarts, isServeDay };
 }
 
 /* ---------- rendering ---------- */
@@ -647,6 +689,8 @@ function renderSettings() {
   if (document.activeElement !== sc) sc.value = String(S.settings.cooks || 2);
   if (document.activeElement !== so) so.value = String(S.settings.shelves || 3);
   document.querySelectorAll("#zoom button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.z === ui.ppm)));
+  document.querySelectorAll("#axisMode button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.axis === ui.axis)));
+  $("#gapHint").hidden = ui.axis !== "compact";
 }
 
 function renderDayTabs() {
@@ -707,8 +751,10 @@ function renderSheet() {
   const H = y + 12;
   const sx = P.x(P.serve);
   if (P.isServeDay) R.push(`<div class="serve" style="left:${sx + 8}px;top:${bodyTop + 4}px;height:${H - bodyTop - 16}px;width:${SERVEW - 20}px"><span>Serve</span><b>${fmtT(P.serve)}</b></div>`);
+  for (const s of P.segs) if (s.comp) G.push(`<div class="gap" style="left:${s.x0}px;width:${s.w}px;top:${AXIS_H}px;height:${H - AXIS_H}px"></div>`);
   const A = [];
   P.ticks.forEach(t => A.push(`<div class="tick" style="left:${t.x}px">${t.label}</div>`));
+  P.segs.forEach(s => { if (s.comp) A.push(`<div class="gaplabel" style="left:${s.x0}px;width:${s.w}px" title="Nothing happens for ${fmtDur((s.b - s.a) / MIN)}, so this stretch is squeezed">+${fmtDur((s.b - s.a) / MIN)}</div>`); });
   A.push('<div class="nowbubble" id="nowBubble" hidden></div>');
   host.innerHTML = `<div class="sheet" style="width:${LW + P.W}px;height:${H}px"><div class="left" style="width:${LW}px;height:${H}px"><div class="corner" style="height:${AXIS_H}px">Ingredients</div>${L.join("")}</div><div class="right" id="sheetRight" style="width:${P.W}px;height:${H}px"><div class="axis" id="axis" style="height:${AXIS_H}px" title="Tap to move the timer to this time">${A.join("")}</div>${G.join("")}${R.join("")}<div class="past" id="past" style="top:${AXIS_H}px;height:${H - AXIS_H}px"></div><div class="nowline" id="nowLine" style="top:${AXIS_H}px;height:${H - AXIS_H}px" hidden></div></div></div>`;
   P.H = H; P.LW = LW;
@@ -854,6 +900,21 @@ function removeStep(rid, sid) {
   });
   saveRecipe(r);
 }
+// A removed ingredient leaves every step that used it.
+function removeIngredient(r, iid) {
+  r.ingredients = (r.ingredients || []).filter(i => i.id !== iid);
+  r.steps = (r.steps || []).map(s => (s.uses || []).includes(iid) ? { ...s, uses: s.uses.filter(u => u !== iid) } : s);
+  saveRecipe(r);
+}
+// Each ingredient is combined by at most one step, as in the tabular recipe format.
+function moveIngredient(r, iid, sid) {
+  r.steps = (r.steps || []).map(s => {
+    const uses = (s.uses || []).filter(u => u !== iid);
+    if (s.id === sid) uses.push(iid);
+    return uses.length === (s.uses || []).length && uses.every((u, k) => u === s.uses[k]) ? s : { ...s, uses };
+  });
+}
+const fmtQtyInput = q => q == null ? "" : String(Math.round(q * 1000) / 1000);
 function armButton(b, armedText, text) {
   if (b.dataset.armed) return true;
   b.dataset.armed = "1"; b.textContent = armedText;
@@ -904,7 +965,14 @@ function renderRecipes() {
       <button class="btn ghost" data-ract="json">Edit JSON</button>
       <button class="btn ghost" data-ract="del">Delete</button></header>
     ${/^https:\/\//.test(r.source || "") ? `<a href="${esc(r.source)}" target="_blank" rel="noopener" style="font-size:13px">${esc(r.source)}</a>` : ""}
-    <div class="rbody"><div><h4>Ingredients</h4><ul>${(r.ingredients || []).map(i => `<li>${esc(ingText(i))}</li>`).join("")}</ul></div>
+    <div class="rbody"><div><h4>Ingredients</h4><div class="ingList">${(r.ingredients || []).map(i => `<div class="ingRow" data-iid="${esc(i.id)}">
+        <input class="i-qty" data-if="qty" value="${esc(fmtQtyInput(i.qty))}" inputmode="decimal" placeholder="qty" aria-label="Quantity">
+        <input class="i-unit" data-if="unit" value="${esc(i.unit || "")}" placeholder="unit" aria-label="Unit">
+        <input class="i-item" data-if="item" value="${esc(i.item || "")}" placeholder="ingredient" aria-label="Ingredient">
+        <input class="i-note" data-if="note" value="${esc(i.note || "")}" placeholder="note" aria-label="Note">
+        <select data-if="step" aria-label="Used in step"><option value="">Not used in a step</option>${(r.steps || []).map(s => `<option value="${esc(s.id)}"${(s.uses || []).includes(i.id) ? " selected" : ""}>Used in: ${esc(s.label)}</option>`).join("")}</select>
+        <button class="btn ghost" data-ract="delIng" title="Remove this ingredient">Remove</button></div>`).join("")}</div>
+      <button class="btn ghost addIng" data-ract="addIng">Add ingredient</button></div>
       <div class="stepsTable"><h4>Steps</h4><table><thead><tr><th>Step</th><th>Min</th><th>Type</th><th>When</th><th>Oven</th><th></th></tr></thead><tbody>
       ${(r.steps || []).map(s => `<tr data-sid="${esc(s.id)}"><td><input class="s-label" data-sf="label" value="${esc(s.label)}" aria-label="Step label"><div class="ins" style="font-size:12px;color:var(--muted);max-width:280px">${esc(s.instruction || "")}</div></td>
         <td><input class="s-mins" type="number" min="1" data-sf="mins" value="${Math.round(+s.mins || 1)}" aria-label="Minutes"></td>
@@ -1257,6 +1325,7 @@ document.addEventListener("click", e => {
     return;
   }
   const zb = e.target.closest("#zoom button"); if (zb) { ui.ppm = +zb.dataset.z; lsSet("zoom", ui.ppm); renderAll(); return; }
+  const ab = e.target.closest("#axisMode button"); if (ab) { ui.axis = ab.dataset.axis; lsSet("axis", ui.axis); renderAll(); return; }
   const a = e.target.closest("[data-act]");
   if (a) {
     const act = a.dataset.act, pn = planNow();
@@ -1285,6 +1354,17 @@ document.addEventListener("click", e => {
     else if (act === "apply") {
       try { const n = normalizeRecipe(JSON.parse(box.querySelector("textarea").value)); saveRecipe({ ...n, id: r.id, color: r.color, order: r.order, example: r.example }); box.hidden = true; document.activeElement?.blur(); renderRecipes(); toast("Recipe updated"); }
       catch (err) { box.querySelector(".err").textContent = "That isn't valid JSON: " + err.message; }
+    }
+    else if (act === "delIng") {
+      const iid = ra.closest("[data-iid]")?.dataset.iid, ing = r.ingredients?.find(i => i.id === iid);
+      if (ing && armButton(ra, "Confirm", "Remove")) { removeIngredient(r, iid); toast("Removed " + (ing.item || "ingredient")); }
+    }
+    else if (act === "addIng") {
+      const ids = new Set((r.ingredients || []).map(i => i.id));
+      let n = (r.ingredients || []).length + 1; while (ids.has("i" + n)) n++;
+      r.ingredients = [...(r.ingredients || []), { id: "i" + n, qty: null, unit: "", item: "", note: "" }];
+      saveRecipe(r); renderRecipes();
+      document.querySelector(`.rcard[data-id="${CSS.escape(r.id)}"] [data-iid="i${n}"] .i-item`)?.focus();
     }
     else if (act === "delstep") {
       const s = r.steps?.find(x => x.id === ra.closest("tr")?.dataset.sid);
@@ -1317,6 +1397,14 @@ document.addEventListener("input", e => {
   const t = e.target, card = t.closest(".rcard"); if (!card) return;
   const r = S.recipes.get(card.dataset.id); if (!r) return;
   if (t.dataset.f) { r[t.dataset.f] = t.value; saveSoon(r); return; }
+  const ing = t.dataset.if && r.ingredients?.find(i => i.id === t.closest("[data-iid]")?.dataset.iid);
+  if (ing) {
+    const f = t.dataset.if;
+    if (f === "qty") { const v = num(t.value); if (t.value.trim() && v == null) return; ing.qty = v; }
+    else if (f === "step") moveIngredient(r, ing.id, t.value);
+    else ing[f] = t.value;
+    saveSoon(r); return;
+  }
   const sid = t.closest("tr")?.dataset.sid, s = r.steps?.find(x => x.id === sid); if (!s || !t.dataset.sf) return;
   const f = t.dataset.sf;
   if (f === "mins") { const v = Math.round(+t.value); if (!(v >= 1)) return; s.mins = Math.min(4320, v); }
