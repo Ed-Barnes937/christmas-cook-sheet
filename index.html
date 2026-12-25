@@ -213,13 +213,20 @@ details.how summary { cursor: pointer; font-weight: 700; width: max-content; }
 .stepsTable th { text-align: left; font-weight: 700; color: var(--muted); padding: 3px 4px; font-size: 12px; }
 .stepsTable td { padding: 3px 4px; vertical-align: top; }
 .stepsTable td.ins { color: var(--muted); font-size: 12px; max-width: 320px; }
-.stepsTable .btn, .ingRow .btn, .btn.addIng { padding: 3px 8px; font-size: 12px; }
-.ingList { display: grid; gap: 6px; margin-bottom: 8px; }
-.ingRow { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; padding-bottom: 6px; border-bottom: 1px solid var(--line); font-size: 13px; }
-.ingRow input.i-qty, .ingRow input.i-unit { width: 58px; }
-.ingRow input.i-item { flex: 1 1 140px; min-width: 0; }
-.ingRow input.i-note { flex: 1 1 100px; min-width: 0; }
-.ingRow select { flex: 1 1 140px; min-width: 0; max-width: 100%; }
+.stepsTable .btn, .btn.addIng { padding: 3px 8px; font-size: 12px; }
+.ingList { display: grid; gap: 8px; margin-bottom: 8px; }
+.ingRow { display: grid; gap: 4px; padding-bottom: 8px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.ingHead, .ingMeta { display: flex; align-items: center; gap: 4px; }
+.ingMeta { flex-wrap: wrap; }
+.rcard .ingHead input.i-item { flex: 1 1 auto; min-width: 0; margin-left: -6px; padding: 2px 6px; border-color: transparent; background: transparent; font-family: var(--display); font-weight: 700; font-size: 16px; }
+.rcard .ingHead input.i-item:hover { border-color: var(--line); }
+.rcard .ingHead input.i-item:focus { border-color: var(--muted); background: var(--surface); }
+.ingMeta input.i-qty, .ingMeta input.i-unit { width: 58px; }
+.ingMeta select { flex: 1 1 140px; min-width: 0; max-width: 100%; }
+.ingRow input.i-note { width: 100%; }
+.iconbtn { flex: none; min-width: 26px; height: 26px; padding: 0; border: 1px solid var(--line); border-radius: 13px; background: none; color: var(--muted); font-weight: 700; font-size: 15px; line-height: 1; cursor: pointer; }
+.iconbtn:hover { border-color: var(--muted); color: var(--fg); }
+.iconbtn[data-armed] { padding: 0 10px; font-size: 12px; color: var(--accent); border-color: var(--accent); }
 .stepsTable input.s-label { width: 190px; } .stepsTable input.s-mins { width: 62px; } .stepsTable input.s-oven { width: 92px; }
 .jsonbox { display: grid; gap: 8px; }
 .jsonbox textarea { width: 100%; min-height: 260px; font-family: var(--mono); font-size: 12px; }
@@ -966,12 +973,13 @@ function renderRecipes() {
       <button class="btn ghost" data-ract="del">Delete</button></header>
     ${/^https:\/\//.test(r.source || "") ? `<a href="${esc(r.source)}" target="_blank" rel="noopener" style="font-size:13px">${esc(r.source)}</a>` : ""}
     <div class="rbody"><div><h4>Ingredients</h4><div class="ingList">${(r.ingredients || []).map(i => `<div class="ingRow" data-iid="${esc(i.id)}">
-        <input class="i-qty" data-if="qty" value="${esc(fmtQtyInput(i.qty))}" inputmode="decimal" placeholder="qty" aria-label="Quantity">
-        <input class="i-unit" data-if="unit" value="${esc(i.unit || "")}" placeholder="unit" aria-label="Unit">
-        <input class="i-item" data-if="item" value="${esc(i.item || "")}" placeholder="ingredient" aria-label="Ingredient">
-        <input class="i-note" data-if="note" value="${esc(i.note || "")}" placeholder="note" aria-label="Note">
-        <select data-if="step" aria-label="Used in step"><option value="">Not used in a step</option>${(r.steps || []).map(s => `<option value="${esc(s.id)}"${(s.uses || []).includes(i.id) ? " selected" : ""}>Used in: ${esc(s.label)}</option>`).join("")}</select>
-        <button class="btn ghost" data-ract="delIng" title="Remove this ingredient">Remove</button></div>`).join("")}</div>
+        <div class="ingHead"><input class="i-item" data-if="item" value="${esc(i.item || "")}" placeholder="Ingredient name" aria-label="Ingredient name">
+          <button class="iconbtn" data-ract="delIng" title="Remove this ingredient" aria-label="Remove ingredient">×</button></div>
+        <div class="ingMeta"><input class="i-qty" data-if="qty" value="${esc(fmtQtyInput(i.qty))}" inputmode="decimal" placeholder="qty" aria-label="Quantity">
+          <input class="i-unit" data-if="unit" value="${esc(i.unit || "")}" placeholder="unit" aria-label="Unit">
+          <select data-if="step" aria-label="Used in step"><option value="">Not used in a step</option>${(r.steps || []).map(s => `<option value="${esc(s.id)}"${(s.uses || []).includes(i.id) ? " selected" : ""}>Used in: ${esc(s.label)}</option>`).join("")}</select>
+          ${i.note ? "" : `<button class="iconbtn" data-ract="addNote" title="Add a note" aria-label="Add a note">+</button>`}</div>
+        <input class="i-note" data-if="note" value="${esc(i.note || "")}" placeholder="Note, for example peeled or for the gravy" aria-label="Note"${i.note ? "" : " hidden"}></div>`).join("")}</div>
       <button class="btn ghost addIng" data-ract="addIng">Add ingredient</button></div>
       <div class="stepsTable"><h4>Steps</h4><table><thead><tr><th>Step</th><th>Min</th><th>Type</th><th>When</th><th>Oven</th><th></th></tr></thead><tbody>
       ${(r.steps || []).map(s => `<tr data-sid="${esc(s.id)}"><td><input class="s-label" data-sf="label" value="${esc(s.label)}" aria-label="Step label"><div class="ins" style="font-size:12px;color:var(--muted);max-width:280px">${esc(s.instruction || "")}</div></td>
@@ -1357,8 +1365,9 @@ document.addEventListener("click", e => {
     }
     else if (act === "delIng") {
       const iid = ra.closest("[data-iid]")?.dataset.iid, ing = r.ingredients?.find(i => i.id === iid);
-      if (ing && armButton(ra, "Confirm", "Remove")) { removeIngredient(r, iid); toast("Removed " + (ing.item || "ingredient")); }
+      if (ing && armButton(ra, "Confirm", "×")) { removeIngredient(r, iid); toast("Removed " + (ing.item || "ingredient")); }
     }
+    else if (act === "addNote") { const note = ra.closest(".ingRow").querySelector(".i-note"); note.hidden = false; ra.remove(); note.focus(); }
     else if (act === "addIng") {
       const ids = new Set((r.ingredients || []).map(i => i.id));
       let n = (r.ingredients || []).length + 1; while (ids.has("i" + n)) n++;
