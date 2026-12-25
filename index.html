@@ -226,6 +226,7 @@ details.how summary { cursor: pointer; font-weight: 700; width: max-content; }
 .ingRow input.i-note { width: 100%; }
 .iconbtn { flex: none; min-width: 26px; height: 26px; padding: 0; border: 1px solid var(--line); border-radius: 13px; background: none; color: var(--muted); font-weight: 700; font-size: 15px; line-height: 1; cursor: pointer; }
 .iconbtn:hover { border-color: var(--muted); color: var(--fg); }
+.iconbtn svg { width: 14px; height: 14px; display: block; margin: auto; }
 .iconbtn[data-armed] { padding: 0 10px; font-size: 12px; color: var(--accent); border-color: var(--accent); }
 .stepsTable input.s-label { width: 190px; } .stepsTable input.s-mins { width: 62px; } .stepsTable input.s-oven { width: 92px; }
 .jsonbox { display: grid; gap: 8px; }
@@ -978,7 +979,7 @@ function renderRecipes() {
         <div class="ingMeta"><input class="i-qty" data-if="qty" value="${esc(fmtQtyInput(i.qty))}" inputmode="decimal" placeholder="qty" aria-label="Quantity">
           <input class="i-unit" data-if="unit" value="${esc(i.unit || "")}" placeholder="unit" aria-label="Unit">
           <select data-if="step" aria-label="Used in step"><option value="">Not used in a step</option>${(r.steps || []).map(s => `<option value="${esc(s.id)}"${(s.uses || []).includes(i.id) ? " selected" : ""}>Used in: ${esc(s.label)}</option>`).join("")}</select>
-          ${i.note ? "" : `<button class="iconbtn" data-ract="addNote" title="Add a note" aria-label="Add a note">+</button>`}</div>
+          ${i.note ? "" : `<button class="iconbtn" data-ract="addNote" title="Add a note" aria-label="Add a note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z"/><path d="M6 3v18M3 7h3M3 12h3M3 17h3M10 8h5M10 12h5"/></svg></button>`}</div>
         <input class="i-note" data-if="note" value="${esc(i.note || "")}" placeholder="Note, for example peeled or for the gravy" aria-label="Note"${i.note ? "" : " hidden"}></div>`).join("")}</div>
       <button class="btn ghost addIng" data-ract="addIng">Add ingredient</button></div>
       <div class="stepsTable"><h4>Steps</h4><table><thead><tr><th>Step</th><th>Min</th><th>Type</th><th>When</th><th>Oven</th><th></th></tr></thead><tbody>
